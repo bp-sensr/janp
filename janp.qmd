@@ -503,7 +503,7 @@ datatable(janp_locs_table,
               backgroundColor = styleEqual(c("NA"), "lightgray"))  
 ```
 
-```{r}
+```{r Elevation distribution}
 #| warning: false
 #| echo: true
 #| eval: true
@@ -1169,6 +1169,8 @@ Temporal trends were quantified using the modified Mann-Kendall test (@mann1945n
 #### Climate-trend evaluation
 
 Abundance estimates (λ̂) were joined with species-level migratory guild classifications and site-level climate data by location and year. Migratory guild labels were standardized prior to analysis. Data were aggregated to the year × ecoregion × migratory guild level by calculating mean abundance (λ̂) and mean climate variables, including spring temperature Tave), precipitation metrics, and associated anomalies. To facilitate comparison of temporal trends, variables were standardized (z-scored) within the full dataset. Scaled abundance and temperature were visualized over time using linear model fits within each guild–ecoregion combination. To quantify climate–abundance relationships, Pearson’s correlation coefficients (r) were calculated between mean annual temperature (T<sub>ave</sub>) and mean abundance (λ̂) for each migratory guild within each ecoregion, using one value per year to avoid pseudoreplication.
+
+#### Comparison with national models
 
 # Results
 
@@ -2009,7 +2011,7 @@ return(p1 / p2)
 
 ```
 
-```{r}
+```{r Tabset trend results}
 #| warning: false
 #| echo: false
 #| message: false
@@ -2345,6 +2347,8 @@ datatable(clim_guilds |>
   ))
 
 ```
+
+### Comparison with national models
 
 # Discussion and recommendations
 
