@@ -621,38 +621,110 @@ deviance(mods_rich) / df.residual(mods_rich)
 summary(mods_inds)
 summary(mods_rich)
 
-### Weather plots
-ggplot(janp_inds, aes(x = sky, y = inds)) +
-  geom_boxplot() +
-  facet_wrap(~ecoregion) +
-  theme_bw()
+```
 
-ggplot(janp_inds, aes(x = temperature, y = inds)) +
-  geom_point(alpha = 0.3) +
-  facet_wrap(~ecoregion, scales = "free_x") +
-  geom_smooth(method = "glm", method.args = list(family = "poisson")) +
-  theme_bw() +
-  xlab("Temperature (C)") + ylab("Maximum count of individuals")
+```{r}
+#| label: weather-plots
+#| warning: false
+#| echo: false
+#| message: false
+#| include: false
 
-ggplot(janp_inds, aes(x = wind, y = inds)) +
-  geom_point(alpha = 0.3) +
-  facet_wrap(~ecoregion, scales = "free_x") +
-  geom_smooth(method = "glm", method.args = list(family = "poisson")) +
-  theme_bw() +
-  xlab("Wind (km/h)") + ylab("Maximum count of individuals")
+weather_plots <- list(
 
-ggplot(janp_richness, aes(x = temperature, y = richness)) +
-  geom_point(alpha = 0.3) +
-  geom_smooth(method = "glm", method.args = list(family = "poisson")) +
-  facet_wrap(~ecoregion, scales = "free_x") +
-  theme_bw() +
-  xlab("Temperature (C)") + ylab("Species richness")
+  "Individuals by sky condition" =
+    ggplot(janp_inds, aes(x = sky, y = inds)) +
+    geom_boxplot() +
+    facet_wrap(~ecoregion) +
+    theme_bw(),
 
-ggplot(janp_richness, aes(x = sky, y = richness)) +
-  geom_boxplot() +
-  facet_wrap(~ecoregion) +
-  theme_bw()
+  "Individuals by temperature" =
+    ggplot(janp_inds, aes(x = temperature, y = inds)) +
+    geom_point(alpha = 0.3) +
+    facet_wrap(~ecoregion, scales = "free_x") +
+    geom_smooth(method = "glm",
+                method.args = list(family = "poisson")) +
+    theme_bw() +
+    labs(x = "Temperature (C)",
+         y = "Maximum count of individuals"),
 
+  "Individuals by wind" =
+    ggplot(janp_inds, aes(x = wind, y = inds)) +
+    geom_point(alpha = 0.3) +
+    facet_wrap(~ecoregion, scales = "free_x") +
+    geom_smooth(method = "glm",
+                method.args = list(family = "poisson")) +
+    theme_bw() +
+    labs(x = "Wind (km/h)",
+         y = "Maximum count of individuals"),
+
+  "Richness by temperature" =
+    ggplot(janp_richness, aes(x = temperature, y = richness)) +
+    geom_point(alpha = 0.3) +
+    geom_smooth(method = "glm",
+                method.args = list(family = "poisson")) +
+    facet_wrap(~ecoregion, scales = "free_x") +
+    theme_bw() +
+    labs(x = "Temperature (C)",
+         y = "Species richness"),
+
+  "Richness by sky condition" =
+    ggplot(janp_richness, aes(x = sky, y = richness)) +
+    geom_boxplot() +
+    facet_wrap(~ecoregion) +
+    theme_bw()
+)
+```
+
+```{r}
+#| warning: false
+#| echo: false
+#| message: false
+#| results: asis
+#| fig-width: 10
+
+plot_names <- names(weather_plots)
+
+# Main button
+cat('
+<button class="btn btn-outline-primary"
+onclick="
+var p = document.getElementById(\'weather-popup\');
+p.style.display = p.style.display === \'none\' ? \'block\' : \'none\';
+">
+Show weather relationships
+</button>
+')
+
+# Popup container
+cat('<div id="weather-popup" style="display:none; margin-top:1em; padding:15px; border:1px solid #ddd; border-radius:6px;">')
+
+# Plot selection buttons
+purrr::walk(seq_along(plot_names), function(i) {
+  cat(paste0(
+    '<button class="btn btn-outline-secondary weather-btn" ',
+    'onclick="',
+    'document.querySelectorAll(\'.weather-plot\').forEach(e => e.style.display=\'none\'); ',
+    'document.getElementById(\'weather-', i, '\').style.display=\'block\';',
+    '">',
+    plot_names[i],
+    '</button> '
+  ))
+})
+
+# Plot containers
+purrr::walk(seq_along(weather_plots), function(i) {
+  cat(paste0(
+    '<div id="weather-', i, '" class="weather-plot" ',
+    'style="display:none; margin-top:1em;">'
+  ))
+
+  print(weather_plots[[i]])
+
+  cat('</div>')
+})
+
+cat('</div>')
 ```
 
 ## Vegetation variables
@@ -826,7 +898,7 @@ ggplot(janp_hawkears_eval) +
 ## Analytical methods
 
 ::: {.callout-note collapse="true" style="background-color: #f4f4f4; padding: 20px;"}
-For the purpose of these analyses, abundance was defined as the count of individuals detected during point counts, rather than as a density x area relationship. All analyses took place in R 4.5.3 ‘Reassured Reassurer’.
+For the purpose of these analyses, abundance was defined as the count of individuals detected during point counts, rather than as a density x area relationship. All analyses took place in R 4.6.0 ‘Because it was There’.
 :::
 
 Our analysis proceeded in the following steps. We:
@@ -1201,41 +1273,69 @@ To quantify temporal changes in bird populations and community composition from 
 
 #### Detection-corrected abundance estimation
 
-Abundance was estimated with single-visit N-mixture models implemented in detect::svabu() (@solymos2012conditional). For site-visit $i$, the observed count $Y_i$ is the number of unique individuals detected over the 10-minute recording. It arises from a latent true abundance $N_i$ and a detection probability $p_i$:
+Abundance was estimated with single-visit N-mixture models implemented in `detect::svabu()` (@solymos2012conditional). For site-visit $i$, the observed count $Y_i$ represents the number of unique individuals detected over the 10-minute recording. It arises from a latent true abundance $N_i$ and a detection probability $p_i$:
 
-$$N_i \sim \text{Poisson}(\lambda_i), \qquad Y_i \mid N_i \sim \text{Binomial}(N_i,\, p_i)$$
+$$
+N_i \sim \operatorname{Poisson}(\lambda_i), \qquad Y_i \mid N_i \sim \operatorname{Binomial}(N_i, p_i)
+$$
 
 where $\lambda_i$ is expected abundance (log link) and $p_i$ is detection probability (logit link):
 
-$$\log(\lambda_i) = \mathbf{x}_i^{\top}\boldsymbol{\beta}, \qquad
-\text{logit}(p_i) = \mathbf{z}_i^{\top}\boldsymbol{\gamma}$$
+$$
+\log(\lambda_i) = \mathbf{x}_i^{\top}\boldsymbol{\beta}
+$$
 
-Here $\mathbf{x}_i$ holds the abundance covariates and $\mathbf{z}_i$ the detection covariates. Where the data supported it, the Poisson latent abundance was replaced with a zero-inflated Poisson (ZIP), with zero-inflation probability $\psi$ (assumed constant across sites in svabu()):
+$$
+\operatorname{logit}(p_i) = \mathbf{z}_i^{\top}\boldsymbol{\gamma}
+$$
 
-$$P(N_i = 0) = \psi + (1-\psi)\,e^{-\lambda_i}, \qquad
-P(N_i = n) = (1-\psi)\,\frac{e^{-\lambda_i}\lambda_i^{\,n}}{n!}, \quad n \geq 1$$
+Here, $\mathbf{x}_i$ contains the abundance covariates and $\mathbf{z}_i$ contains the detection covariates. Where supported by the data, the Poisson latent abundance distribution was replaced with a zero-inflated Poisson (ZIP) distribution, with zero-inflation probability $\psi$, assumed constant across sites in `svabu()`:
 
-Zero-inflation was chosen per species and ecoregion with checking zeroinflation before model fitting. The package estimates $\boldsymbol{\beta}$ and $\boldsymbol{\gamma}$ by conditional maximum likelihood. Because $\lambda$ and $p$ are separated only through the choice of covariates and link functions, the abundance and detection covariate sets were specified a priori.
+$$
+P(N_i = 0) = \psi + (1-\psi)e^{-\lambda_i}
+$$
+
+$$
+P(N_i = n) = (1-\psi)\frac{e^{-\lambda_i}\lambda_i^n}{n!}, \qquad n \geq 1
+$$
+
+Zero-inflation was evaluated separately for each species and ecoregion using `check_zeroinfl()` before model fitting. The appropriate abundance distribution was then specified for each model. The package estimates $\boldsymbol{\beta}$ and $\boldsymbol{\gamma}$ by conditional maximum likelihood. Because $\lambda$ and $p$ are separated through the choice of covariates and link functions, abundance and detection covariate sets were specified separately for each ecoregion based on ecological relevance and data availability.
 
 #### Alpine model structure
 
-For alpine model selection, we constructed a candidate model set incorporating observation and detection covariates performed model selection ranked via BIC, which applies a stronger penalty for model complexity than AIC and is appropriate for large candidate model sets \[CITATION\]. We also determined distribution and zero-inflation of each model for each species and assigning the appropriate type prior to model runs. We scaled all continuous variables including year in order to detect temporal abundance trends. Julian date, hour, detection time, data type (method of data processing) were also included as detection covariates.
+For alpine ecoregions, the abundance submodel included centred year and shrub and vegetation cover, while the detection submodel included survey-period temperature, wind, and detection time.
 
-$$\log(\lambda_i) = \beta_0 + \beta_1\,\text{year}_i + \beta_2\,\text{Shrubs}_i + \beta_3\,\text{Coniferous}_i + \beta_4\,\text{Herbs}_i$$ $$\text{logit}(p_i) = \gamma_0 + \gamma_1\,\text{temperature}_i + \gamma_2\,\text{wind}_i + \gamma_3\,\text{data\_type}_i + \gamma_4\,\text{detection\_time}_i$$
+**Abundance submodel:**
 
-Abundance submodel: log-linear in centered year and in the shrub, coniferous and herbaceous cover covariates. $\beta_1$ is the temporal trend, the proportional change in expected abundance per unit of year_c (per SD if scaled). The annual rate of change is $e^{\beta_1}-1$.
+$$
+\log(\lambda_i) = \beta_0 + \beta_1\,\mathrm{year\_c}_i + \beta_2\,\mathrm{low\_shrubs}_i + \beta_3\,\mathrm{tall\_shrubs}_i + \beta_4\,\mathrm{treed\_coniferous}_i + \beta_5\,\mathrm{herbaceous}_i
+$$
 
-Detection submodel: logit-linear in temperature, wind, data type and detection time.
+**Detection submodel:**
+
+$$
+\operatorname{logit}(p_i) = \gamma_0 + \gamma_1\,\mathrm{temperature}_i + \gamma_2\,\mathrm{wind}_i + \gamma_3\,\mathrm{detection\_time}_i
+$$
+
+The abundance submodel was log-linear in centered year, low and tall shrub cover, coniferous tree cover, and herbaceous cover. The coefficient $\beta_1$ represents the change in log expected abundance per unit increase in centred year, holding other covariates constant. The corresponding proportional change in expected abundance is $e^{\beta_1}-1$. The detection submodel was logit-linear in temperature, wind, and detection time.
 
 #### Forested model structure
 
-In the forest model selection, the candidate model set was again ranked via BIC but included the following ecoregion-specific variables: scaled variables for year, shrub cover, conifer cover, wetlands, herbaceous cover, and rock and soil (bedrock, exposed soil). The burned class exclusive to TEKARRA and VALLEY5 locations in 2026 was added to models but created complexity in the models by variance inflation factor testing.
+For forested ecoregions, the abundance submodel included centered year, coniferous tree cover, water cover, and elevation. The detection submodel included temperature, wind, Julian date, hour, and detection time, allowing detection probability to vary with both survey conditions and temporal sampling conditions.
 
-$$\log(\lambda_i) = \beta_0 + \beta_1\,\text{year}_i + \beta_2\,\text{Coniferous}_i + \beta_3\,\text{Wetland}_i + \beta_4\,\text{elevation}_i$$ $$\text{logit}(p_i) = \gamma_0 + \gamma_1\,\text{temperature}_i + \gamma_2\,\text{wind}_i + \gamma_3\,\text{julian}_i + \gamma_4\,\text{hour}_i + \gamma_5\,\text{detection\_time}_i + \gamma_6\,\text{data\_type}_i$$
+**Abundance submodel:**
 
-Abundance submodel: log-linear in centered year, conifer cover, wetland cover and elevation.
+$$
+\log(\lambda_i) = \beta_0 + \beta_1\,\mathrm{year\_c}_i + \beta_2\,\mathrm{treed\_coniferous}_i + \beta_3\,\mathrm{water}_i + \beta_4\,\mathrm{elevation}_i
+$$
 
-Detection submodel: logit-linear in temperature, wind, Julian date, hour, detection time and data type.
+**Detection submodel:**
+
+$$
+\operatorname{logit}(p_i) = \gamma_0 + \gamma_1\,\mathrm{temperature}_i + \gamma_2\,\mathrm{wind}_i + \gamma_3\,\mathrm{julian}_i + \gamma_4\,\mathrm{hour}_i + \gamma_5\,\mathrm{detection\_time}_i
+$$
+
+The abundance submodel was log-linear in centred year, coniferous tree cover, water cover, and elevation. The detection submodel was logit-linear in temperature, wind, Julian date, hour, and detection time. As in the alpine models, the coefficient for centred year represents the temporal change in log expected abundance, conditional on the other abundance covariates. The corresponding proportional change in expected abundance is $e^{\beta_1}-1$.
 
 #### Percent change evaluation
 
@@ -1243,11 +1343,13 @@ Temporal trends were quantified using the modified Mann-Kendall test (@mann1945n
 
 #### Climate-trend evaluation
 
-Abundance estimates (λ̂) were joined with species-level migratory guild classifications and site-level climate data by location and year. Migratory guild labels were standardized prior to analysis. Data were aggregated to the year × ecoregion × migratory guild level by calculating mean abundance (λ̂) and mean climate variables, including spring temperature Tave), precipitation metrics, and associated anomalies. To facilitate comparison of temporal trends, variables were standardized (z-scored) within the full dataset. Scaled abundance and temperature were visualized over time using linear model fits within each guild–ecoregion combination. To quantify climate–abundance relationships, Pearson’s correlation coefficients (r) were calculated between mean annual temperature (T<sub>ave</sub>) and mean abundance (λ̂) for each migratory guild within each ecoregion, using one value per year to avoid pseudoreplication.
+Abundance estimates (λ̂) were joined with species-level migratory guild classifications and site-level climate data by location and year. Migratory guild labels were standardized prior to analysis. Data were aggregated to the year × ecoregion × migratory guild level by calculating mean abundance (λ̂) and mean climate variables, including spring temperature Tave), precipitation metrics, and associated anomalies. To facilitate comparison of temporal trends, variables were standardized (z-scored) within the full dataset. Scaled abundance and temperature were visualized over time using linear model fits within each guild–ecoregion combination. To quantify climate–abundance relationships, Pearson’s correlation coefficients (r) were calculated between mean annual temperature ($T_{\mathrm{ave}}$) and mean abundance (λ̂) for each migratory guild within each ecoregion, using one value per year to avoid pseudoreplication.
 
 #### Comparison with national models
 
-[TBA]
+::: {.callout-note collapse="true" style="background-color: #f4f4f4; padding: 20px;"}
+Some of these analyses are still a work-in-progress. Check back soon for updates and additional details.
+:::
 
 # Results
 
@@ -1496,7 +1598,7 @@ permanova_result <- adonis2(comm_matrix_data ~ ecoregion_group, data = comm_matr
 
 ## Functional and community-level diversity
 
-Rao’s Q averaged between about 8.2 and 10.5 across survey locations, with a clear upward tendency over time Figure 9. The non‑parametric Mann-Kendall test gave Kendall's τ of 0.32 (p ≈ 0.07), indicating a positive but marginally non‑significant monotonic increase in functional diversity. A breakpoint regression analysis identifies a shift in functional diversity around 2009, suggesting that diversity was relatively low and stable from 2007-2009, then rose to more variable but generally higher values from 2010 onward. Species richness per location is shown in @fig-spp-rich-locs and Shannon’s diversity index over years is shown in @fig-shannon. Shannon diversity increased slightly over time (β = 0.0063 per year, SE = 0.0015, t = 4.20), after accounting for differences among locations and ecoregions. Montane communities exhibited higher diversity than Alpine (β = 0.28 ± 0.067, t = 4.15), and location-level variation remained substantial (SD = 0.35).
+Annual Rao’s Q averaged between 11- 14.5 across survey locations, with a clear upward tendency over time Figure 9. The non‑parametric Mann-Kendall test gave Kendall's τ of 0.32 (p ≈ 0.07), indicating a positive but marginally non‑significant monotonic increase in functional diversity. A breakpoint regression analysis identifies a shift in functional diversity around 2009, suggesting that diversity was relatively low and stable from 2007-2009, then rose to more variable but generally higher values from 2010 onward. Species richness per location is shown in @fig-spp-rich-locs and Shannon’s diversity index over years is shown in @fig-shannon. Shannon diversity increased slightly over time (β = 0.0063 per year, SE = 0.0015, t = 4.20), after accounting for differences among locations and ecoregions. Montane communities exhibited higher diversity than Alpine (β = 0.28 ± 0.067, t = 4.15), and location-level variation remained substantial (SD = 0.35).
 
 ```{r Plot change in functional diversity (Rao Q) over time}
 #| warning: false
@@ -1918,7 +2020,8 @@ janp_alpine <- janp_ready |>
 #| message: false
 #| include: true
 
-trendz_new <- janp_main |>
+# Alpine too little data GCKI - 12, WAVI - 15
+trendz_new4 <- janp_main |>
   mutate(ecoregion = case_when(ecoregion %in% c("Alpine") ~ "Alpine",
                                ecoregion %in% c("Upper Subalpine", "Lower Subalpine", "Montane") ~ "Forested")) |>
   group_by(species_code, ecoregion) |>
@@ -1934,10 +2037,10 @@ trendz_new <- janp_main |>
   #filter(!ecoregion_total<20) |>
   dplyr::select(-c(ecoregion, ecoregion_total)) |>
   distinct() |>
-  slice(1:8) |> 
+  slice(14) |> 
   mutate(trend = map(species_code, run_trend))
 
-trendzz <- bind_rows(trendz_new)
+trendzz <- bind_rows(trendz_new, trendz_new2, trendz_new3, trendz_new4)
 
 coefz_new <- trendzz |>
   mutate(model_alpine = map(trend, ~ .x[[4]])) %>%
@@ -2411,7 +2514,9 @@ datatable(clim_guilds |>
 
 ### Comparison with national models
 
-[TBA]
+::: {.callout-note collapse="true" style="background-color: #f4f4f4; padding: 20px;"}
+Some of these analyses are still a work-in-progress. Check back soon for updates and additional details.
+:::
 
 # Discussion and recommendations
 
@@ -2419,17 +2524,15 @@ datatable(clim_guilds |>
 
 Point count and acoustic surveys are poorly suited to estimating abundance for flocking and gregarious species such as fringillids, corvids, and family-grouped passerines. Detections of these species at a single location often reflect a single flock or family group rather than independent individuals, violating the closure and independence assumptions underlying the svabu framework. As a result, estimated abundance for these species should be interpreted cautiously and may be better understood as an index of presence or activity rather than a reliable count of individuals. This limitation is discussed in detail in Stralberg et al. 2025.
 
-## Limitations of vegetation variables
-
-Habitat covariates were derived from the BC Vegetation Resource Inventory (VRI) for a single reference year (2020) and assigned to survey locations as static attributes. These variables therefore represent a snapshot of vegetation conditions and do not capture the structural and compositional change that occurred across the full study period (2007–2026). Vegetation communities are dynamic: canopy closure, shrub density, and stand structure shift over time through succession and disturbance processes such as wildfire, insect outbreaks, and windthrow. Assigning a fixed 2020 habitat state to detections from 2007 or 2026 means that habitat attributes may not reflect conditions at the time of detection, particularly at locations that experienced notable change during this interval. As a consequence, estimated abundance trends may not fully account for habitat-driven variation in detection probability or location quality over time. This is a recognized limitation of long-term monitoring programs that rely on periodic or single-epoch vegetation inventories, and future analyses would benefit from incorporating temporally dynamic habitat layers to better disentangle habitat change from genuine abundance trend.
-
 ## Influence of environmental variables and climate
 
-Weather effects on avian detection are well established but tend to be guild-specific and heterogeneous in direction. Morelli et al. (2022) found that wind negatively affected detection of insectivores and granivores but had no effect on omnivores; opposing responses of this kind are likely to cancel when aggregated across the full community, which may explain the weak weather signals observed in our exploratory GLMs. Despite these muted effects, temperature and wind were retained as covariates in the svabu models given their established influence on avian activity and detectability.
+Weather effects on avian detection are well established, although their magnitude and direction vary among species and trophic guilds. @morelli2022detection found that temperature and wind affected detection rates in some guilds, while responses differed among granivores, insectivores, and omnivores. Such heterogeneous responses may be difficult to detect when species are aggregated across the broader community, potentially contributing to the relatively weak weather relationships observed in our exploratory GLMs. Despite these muted community-level effects, temperature and wind were retained as covariates in the svabu detection submodels given their established influence on avian activity and detectability.
 
-Climate variables beyond immediate survey conditions are not currently included in the `svabu` models, and this represents a more fundamental gap. Plots of scaled abundance (λ) alongside mean annual temperature suggest potential climate associations across guilds and ecoregions, in several cases, particularly long-distance migrants and winter residents in forested ecoregions, λ and temperature trend in opposing directions over the study period. These are visual associations only and should not be interpreted causally, but they motivate formally incorporating climate into the abundance or detection process in future model iterations.
+Climate variables beyond immediate survey conditions are not currently incorporated into the svabu models, representing a more fundamental limitation in the interpretation of long-term abundance trends. Comparisons of scaled abundance estimates ($\lambda$) with mean annual temperature suggest potential climate associations across guilds and ecoregions. In several cases, particularly among long-distance migrants and winter residents in forested ecoregions, abundance and temperature trends moved in opposing directions over the study period. These are visual associations and should not be interpreted as evidence of causation. However, they highlight the potential importance of climate as an explanatory variable in future model iterations.
 
-This is an important next step given the breadth of climate-driven change already documented in bird communities across western North America. Poleward range shifts are estimated at 1.1–2.2 km per year (Martins et al. 2024; Neate-Clegg et al. 2024), upslope elevational shifts average 1.2 m per year — with considerable among-species variability ranging from 10.4 m downslope to 18.1 m upslope — and breeding phenology has advanced by approximately 0.08 days per year (Neate-Clegg et al. 2024). If species are tracking shifting thermal conditions by moving upslope or arriving earlier, abundance trends estimated at fixed monitoring locations may partly reflect distributional change rather than true population change. Incorporating temperature or other climate covariates into the svabu abundance process would allow these signals to be partitioned more cleanly and would substantially strengthen the inferential value of long-term trend estimates.
+This represents an important next step given the breadth of climate-driven changes documented in North American bird communities. @martins2024significant estimated that the latitudinal abundance optima of 209 North American bird species shifted northward at an average rate of 1.5 km per year over approximately 55 years, with stronger poleward shifts among western populations. Similarly, @neateclegg2024advances documented average poleward shifts of 1.1 km per year, elevational shifts of 1.2 m per year, and advances in breeding phenology of approximately 0.08 days per year across North American landbirds. These overall trends concealed substantial interspecific variation, with elevational responses ranging from 10.4 m per year downslope to 18.1 m per year upslope. Together, these findings demonstrate that birds are responding to changing thermal conditions through both geographic redistribution and changes in seasonal timing.
+
+Consequently, abundance trends estimated at fixed monitoring locations may partly reflect changes in species distributions, local habitat suitability, or seasonal activity rather than changes in population size alone. Incorporating climate variables, particularly annual or seasonal temperature, into the abundance component of the svabu models could help distinguish these influences from longer-term population trends. Climate-related effects on seasonal activity and survey-period conditions could also be considered within the detection component. Explicitly evaluating these pathways would strengthen the interpretation of long-term abundance trends and improve the inferential value of the monitoring program.
 
 # Appendix
 
@@ -2439,17 +2542,32 @@ This is an important next step given the breadth of climate-driven change alread
 #| warning: false
 #| echo: false
 #| message: false
-#| label: fig-trend-points-all
-#| tbl-cap: Summary of trend of species by ecoregion with coefficients for all species that were able to run through the model structure.
-#| fig-width: 12
-#| fig-height: 10
+#| results: asis
 
 species_list2 <- plot_dat_new |>
   distinct(species_code) |>
   arrange(species_code) |>
   pull(species_code)
 
-purrr::walk(species_list2, function(sp) {
+dir.create("figures/trends", recursive = TRUE, showWarnings = FALSE)
+
+plot_files <- purrr::map_chr(species_list2, function(sp) {
+  file <- paste0("figures/trends/", sp, ".png")
+
+  ggplot2::ggsave(
+    filename = file,
+    plot = plot_trend_coef(sp),
+    width = 12,
+    height = 10,
+    dpi = 300
+  )
+
+  file
+})
+
+purrr::walk(seq_along(species_list2), function(i) {
+  sp <- species_list2[i]
+
   cat(paste0(
     '<button class="btn btn-outline-primary species-btn2" ',
     'onclick="document.querySelectorAll(\'.species-plot2\').forEach(e => e.style.display=\'none\'); ',
@@ -2460,13 +2578,14 @@ purrr::walk(species_list2, function(sp) {
 
 cat('<div style="margin-top: 1em;">')
 
-purrr::walk(species_list2, function(sp) {
+purrr::walk(seq_along(species_list2), function(i) {
+  sp <- species_list2[i]
+
   cat(paste0(
     '<div id="plot2-', sp, '" class="species-plot2" style="display:none;">',
-    '\n\n'
+    '<img src="', plot_files[i], '" style="width:100%; height:auto;">',
+    '</div>'
   ))
-  print(plot_trend_coef(sp))
-  cat('\n\n</div>\n')
 })
 
 cat('</div>')
