@@ -694,7 +694,7 @@ P(N_i = 0) = \psi + (1-\psi)e^{-\lambda_i}
 <p><span class="math display">\[
 P(N_i = n) = (1-\psi)\frac{e^{-\lambda_i}\lambda_i^n}{n!}, \qquad n \geq 1
 \]</span></p>
-<p>Zero-inflation was evaluated separately for each species and ecoregion using <code>check_zeroinfl()</code> before model fitting. The appropriate abundance distribution was then specified for each model. The package estimates <span class="math inline">\(\boldsymbol{\beta}\)</span> and <span class="math inline">\(\boldsymbol{\gamma}\)</span> by conditional maximum likelihood. Because <span class="math inline">\(\lambda\)</span> and <span class="math inline">\(p\)</span> are separated through the choice of covariates and link functions, abundance and detection covariate sets were specified separately for each ecoregion based on ecological relevance and data availability.</p>
+<p>Zero-inflation was evaluated separately for each species and ecoregion using <code>check_zeroinfl()</code> before model fitting. The appropriate abundance distribution was then specified for each model. The package estimates <span class="math inline">\(\boldsymbol{\beta}\)</span> and <span class="math inline">\(\boldsymbol{\gamma}\)</span> by conditional maximum likelihood. Because <span class="math inline">\(\lambda\)</span> and <span class="math inline">\(p\)</span> are separated through the choice of covariates and link functions, abundance and detection covariate sets were specified separately for each ecoregion based on ecological relevance and data availability. To quantify uncertainty in model estimates, parametric uncertainty was evaluated using bootstrap resampling. For each species-specific model, sampling locations were resampled with replacement, and the <code>svabu()</code> model was refitted to each bootstrap replicate. The resulting distribution of parameter estimates was used to characterize uncertainty in estimated abundance and temporal trends, with 95% bootstrap confidence intervals calculated from the 2.5th and 97.5th percentiles of the bootstrap distributions.</p>
 </section>
 <section id="alpine-model-structure" class="level4">
 <h4 class="anchored" data-anchor-id="alpine-model-structure">Alpine model structure</h4>
@@ -827,7 +827,7 @@ Figure&nbsp;9: Mean functional diversity (Rao’s Q) over time
 </div>
 <div class="cell" data-layout-align="center" data-cap-location="bottom">
 <div class="cell-output-display">
-<div id="fig-spp-rich-locs" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-cap-location="bottom">
+<div id="fig-spp-rich-locs" class="quarto-float quarto-figure quarto-figure-center anchored" data-cap-location="bottom" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-spp-rich-locs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="janp_files/figure-html/fig-spp-rich-locs-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-11" title="Figure&nbsp;10: Species richness by year. Data from 2012 were excluded for montane sites because those sites were not sampled that year."><img src="janp_files/figure-html/fig-spp-rich-locs-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672"></a>
@@ -841,7 +841,7 @@ Figure&nbsp;10: Species richness by year. Data from 2012 were excluded for monta
 </div>
 <div class="cell" data-layout-align="center" data-cap-location="bottom">
 <div class="cell-output-display">
-<div id="fig-shannon" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" data-cap-location="bottom">
+<div id="fig-shannon" class="quarto-float quarto-figure quarto-figure-center anchored" data-cap-location="bottom" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-shannon-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="janp_files/figure-html/fig-shannon-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-12" title="Figure&nbsp;11: Shannon diversity index across years. Data from 2012 were excluded for forested sites because those sites were not sampled that year."><img src="janp_files/figure-html/fig-shannon-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672"></a>
