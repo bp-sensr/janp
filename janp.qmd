@@ -238,6 +238,10 @@ pct_dec_val <- function(data, group_var, guild_val, ecoregion) {
 
 # Project Highlights
 
+::: {.callout-note collapse="true" style="background-color: #f4f4f4; padding: 20px;"}
+Some of these analyses are still a work-in-progress. Check back soon for updates and additional details.
+:::
+
 - Acoustic recordings from `r paste0(min(janp_main$year),"–",max(janp_main$year))` in Jasper National Park were analyzed to assess bird abundance trends relative to a ±2.5% annual change threshold as part of the Park's ecological integrity monitoring program.
 - A single-visit N-mixture abundance model was applied to `r coefz_long_new |> filter(ecoregion == "Alpine") |> distinct(species_code) |> nrow()` alpine and `r coefz_long_new |> filter(ecoregion == "Forested") |> distinct(species_code) |> nrow()` forested species, accounting for detection and observation covariates in each ecoregion.
 - Using the aforementioned threshold, long-distance migrants showed the strongest declines (`r pct_dec_val(trend_guild, migratory_guild, "Long-distance migrants", "Alpine")`% alpine, `r pct_dec_val(trend_guild, migratory_guild, "Long-distance migrants", "Forested")`% forested), followed by winter residents (`r pct_dec_val(trend_guild, migratory_guild, "Winter residents", "Alpine")`% alpine, `r pct_dec_val(trend_guild, migratory_guild, "Winter residents", "Forested")`% forested), while short-distance migrants were comparatively stable (`r pct_dec_val(trend_guild, migratory_guild, "Short-distance migrants", "Alpine")`% alpine, `r pct_dec_val(trend_guild, migratory_guild, "Short-distance migrants", "Forested")`% forested).
