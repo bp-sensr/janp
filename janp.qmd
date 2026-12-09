@@ -87,18 +87,18 @@ load('janp.RData')
 
 # Download all Jasper multi-visit ARU projects - not used in current analysis for EI monitoring
 janp_aru_projects <- wt_get_projects(sensor = 'ARU') |>
-  filter(grepl('Jasper National Park', project)) |>
+  filter(grepl('Jasper NP - EI Songbird Monitoring', project)) |>
   dplyr::select(project_id) |>
   pull()
 
-# All projects associated with a single-visit ARU deployment with no abundance cap
+# All projects associated with a single-visit ARU deployment with no abundance cap. 
 janp_0max <- wt_get_projects(sensor = 'ARU') |>
   filter(grepl('Jasper NP - EI', project)) |>
   filter(!grepl('2021|2022',project)) |>
   dplyr::select(project_id) |>
   pull()
 
-# All projects associated with a single-visit ARU deployment with an abundance cap of 3
+# All projects associated with a single-visit ARU deployment with an abundance cap of 3. This was removed
 janp_3max <- wt_get_projects(sensor = 'ARU') |>
   filter(grepl('Jasper NP - EI', project)) |>
   filter(grepl('2021|2022',project)) |>
@@ -139,7 +139,15 @@ janp_hawkears <- imap_dfr(
 )
 
 # Clean up HawkEars
-janp_hawkears_clean <- list(janp_hawkears |> mutate(year = year(recording_date_time)) |> filter(year > 2022) |> dplyr::select(-year), janp_aru |> mutate(year = year(recording_date_time)) |> filter(year > 2022) |> dplyr::select(-year))
+janp_hawkears_clean <- list(janp_hawkears |> 
+                              mutate(year = year(recording_date_time)) |> 
+                              filter(year > 2022) |> 
+                              dplyr::select(-year), 
+                            janp_aru |> 
+                              mutate(year = year(recording_date_time)) |> 
+                              filter(year > 2022) |> 
+                              dplyr::select(-year))
+
 janp_hawkears_eval <- wt_evaluate_classifier(janp_hawkears_clean, resolution = "task", remove_species = TRUE)
 janp_hawkears_add <- wt_additional_species(janp_hawkears_clean, remove_species = T, threshold = 0.8, resolution = "task")
 
@@ -168,8 +176,8 @@ mis_wea <- read_csv("jasper2425.csv") |>
   mutate(Sky = tolower(Sky))
 
 elev_lookup <- wt_get_view("organization_locations", organization = 5344) |>
-  filter(grepl('COTTONWOOD|MUSHROOM',locationName)) |>
-  select(locationName, elevation) |>
+  filter(grepl('COTTONWOOD|MUSHROOM',location)) |>
+  select(location, elevation) |>
   distinct() |>
   rename(elevation_new = elevation)
 
@@ -197,7 +205,7 @@ janp_main <- bind_rows(old_s_max, janp_aru) |>
   mutate(temperature = if_else(is.na(temperature), temp, temperature), 
          sky = if_else(is.na(sky), sk, sky),
          wind = if_else(is.na(wind), wi, wind)) |>
-  left_join(elev_lookup, by = c("location" = "locationName")) |>
+  left_join(elev_lookup, by = "location") |>
   mutate(elevation = coalesce(elevation, elevation_new)) |>
   select(-elevation_new)
 
@@ -608,10 +616,10 @@ mods_rich <- janp_richness |>
     family = "poisson"
   ))
 
-deviance(inds_mod) / df.residual(inds_mod)
-deviance(rich_mod) / df.residual(rich_mod)
-summary(inds_mod)
-summary(rich_mod)
+deviance(mods_inds) / df.residual(mods_inds)
+deviance(mods_rich) / df.residual(mods_rich)
+summary(mods_inds)
+summary(mods_rich)
 
 ### Weather plots
 ggplot(janp_inds, aes(x = sky, y = inds)) +
@@ -649,11 +657,63 @@ ggplot(janp_richness, aes(x = sky, y = richness)) +
 
 ## Vegetation variables
 
-\[NEW VEGETATION VARIABLES\]
+We characterized land cover around each sampling location using the Spatialized CAnadian National Forest Inventory data product (SCANFI; @guindon2023scanfidata, @guindon2024scanfi), version 3. SCANFI is a 30-meter resolution, wall-to-wall raster product for Canada's non-arctic landmass. It was built by imputing National Forest Inventory photo-plot data onto temporally harmonized summer and winter Landsat imagery, using hundreds of tile-level regional models based on k-nearest neighbours and random forest imputation (@guindon2024scanfi). Because the method uses Landsat time series, it can produce maps for individual years from 1985 onward. For each location and year (2007-2025), we summarized land cover within a 150 m radius buffer centered on the location. Each class was expressed as the proportion of the buffer it covered. The classes were water, rock, soil, burn scars, lichen, herbaceous, low shrubs, tall shrubs, broadleaf trees, mixed trees, coniferous trees, cropland, urban, roads and snow/ice. The proportions in each buffer summed to 1. Annual land cover change was summarized as the mean proportion of each class across all locations in each year. The 2024 Jasper wildfire occurred in July 2024. We treated 2024 as the burn year and 2025 as the first year post-burn. In @fig-landcover, the dashed vertical line marks the 2024 fire. To account for the severe habitat alteration caused by the 2024 Jasper Wildfire, we manually reclassified the land cover variable for all sites on the TEKARRA and VALLEY5 transects as simply "Burned" for the 2025 and 2026 data. Assessment of the burn severity classification was not used in this analysis, but field visits and current knowledge would classify the burn as high to severe overall.
 
-@tbl-hab-var
+```{r Plot total land cover change over time}
+#| warning: false
+#| echo: false
+#| eval: true
+#| message: false
+#| include: true
+#| results: hide
+#| fig-align: center
+#| fig-cap: Land cover at 150 m buffer across locations surveyed from 2007 - 2025
+#| label: fig-landcover
+#| code-fold: true
+#| fig-width: 10
 
-To account for the severe habitat alteration caused by the 2024 Jasper Wildfire, we manually reclassified the land cover variable for all sites on the TEKARRA and VALLEY5 transects **mark** as simply "Burned" for the 2025 and 2026 data **mark** . Assessment of the burn severity classification was not used in this analysis, but field visits and current knowledge would classify the burn as high to severe overall (see also \@)
+new_hab_var <- read_csv("assets/Jasper_SCANFI_classes_2007_2025.csv") |>
+  filter(buffer_m == 150)
+
+classes <- c("water","rock","soil","burn_scars","lichen","herbaceous","low_shrubs",
+             "tall_shrubs","treed_broadleaf","treed_mixed","treed_coniferous",
+             "cropland","urban","road","snow_ice")
+
+legend_colors <- c(water="#1f78b4", rock="#b2b2b2", soil="#8C510A", burn_scars="#252525",
+  lichen="#c2b280", herbaceous="#a6d854", low_shrubs="#F16913", tall_shrubs="#d73027",
+  treed_broadleaf="#7fbf7b", treed_mixed="#41ab5d", treed_coniferous="#014f2a",
+  cropland="#e6ab02", urban="#7b3294", road="#000000", snow_ice="#ffffff")
+
+
+# Long format: one row per location x year x class
+hab_long <- new_hab_var |>
+  filter(buffer_m == 150) |>                       # also filter source if more than one
+  pivot_longer(all_of(classes), names_to = "class", values_to = "proportion") |>
+  mutate(class = factor(class, levels = classes)) |>
+  left_join(janp_main |> select(location, ecoregion) |> distinct()) |>
+  mutate(ecoregion = case_when(ecoregion %in% c("Alpine") ~ "Alpine", ecoregion %in% c("Upper Subalpine", "Lower Subalpine", "Montane") ~ "Forested"))
+
+# Mean across locations per year, rescaled so each bar sums to 1
+hab_year <- hab_long |>
+  group_by(year, ecoregion, class) |>
+  summarise(proportion = mean(proportion, na.rm = TRUE), .groups = "drop") |>
+  group_by(year, ecoregion) |>
+  mutate(proportion = proportion / sum(proportion)) |>
+  ungroup() |>
+  filter(proportion > 0)
+
+ggplot(hab_year, aes(factor(year), proportion, fill = class)) +
+  geom_col(position = "stack", width = 0.85) +
+  geom_vline(xintercept = which(sort(unique(hab_year$year)) == 2024),
+             linetype = "dashed") +
+  scale_fill_manual(values = legend_colors, drop = TRUE) +
+  scale_y_continuous(labels = percent, expand = c(0, 0)) +
+  labs(x = "Year", y = "Proportion of cover", fill = "Class") +
+  theme_bw() +
+  facet_wrap(~ecoregion) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+```
 
 ```{r Habitat variables}
 #| warning: false
@@ -666,54 +726,42 @@ To account for the severe habitat alteration caused by the 2024 Jasper Wildfire,
 #| code-fold: true
 #| tbl-cap: Proportion of landcover within 150 meter buffer at each location in the Jasper National Park dataset.
 
-hab_var <- janp_ready_trend |>
-    mutate(year = factor(year)) |>
-    select(location, year, ecoregion, landcover, proportion) |>
-    group_by(location, year, ecoregion) |>
-    summarise(
-        landcovers = paste(unique(paste(landcover, sep=" / ")), collapse="; ")) |>
-  mutate(ecoregion = case_when(ecoregion %in% c("Alpine") ~ "Alpine", ecoregion %in% c("Upper Subalpine", "Lower Subalpine", "Montane") ~ "Forested"))
-  
-datatable(hab_var) |>
-  formatRound(columns = names(hab_var)[sapply(hab_var, is.numeric)], digits = 2)
+hab_summary <- janp_ready_trend |>
+  filter(proportion > 0) |>
+  mutate(
+    year = factor(year),
+    ecoregion = case_when(
+      ecoregion == "Alpine" ~ "Alpine",
+      ecoregion %in% c("Upper Subalpine", "Lower Subalpine", "Montane") ~ "Forested")) |>
+  arrange(location, year, desc(proportion)) |>
+  group_by(location, year, ecoregion) |>
+  summarise(
+    dominant     = first(landcover),
+    dominant_pct = first(proportion))
+
+datatable(
+  hab_summary,
+  rownames   = FALSE,
+  filter     = "top",
+  extensions = "Buttons",
+  colnames   = c("Location", "Year", "Ecoregion", "Dominant class",
+                 "Dominant cover"),
+  options    = list(pageLength = 15, dom = "Bfrtip",
+                    buttons = c("csv", "excel"),
+                    columnDefs = list(list(className = "dt-center", targets = c(1, 2, 4))))
+) |>
+  formatPercentage("dominant_pct", digits = 1) |>
+  formatStyle("dominant_pct",
+              background = styleColorBar(c(0, 1), "#99d444"),
+              backgroundSize = "100% 80%",
+              backgroundRepeat = "no-repeat",
+              backgroundPosition = "center")
 
 ```
 
 ## Data management, processing and quality control
 
-Recordings were clipped and organized to only include the 10-minute count. Before adopting [WildTrax](https://wildtrax.ca) in 2021, processing analysts excluded the initial 20 seconds to 1.5 minutes of recordings to reduce human impact on detection probability, then logged the first detection time per species. Recordings are now uploaded as clean 10-minute files with the voice note and observer notes removed. In WildTrax, individuals were counted by users scanning both the spectrogram and listening to the audio output (@MacPhail2026_avian). Tags of each species-individual were drawn to encompass each signal (@fig-acousticprocessing). Transcribers also had locations photos available to optimize their species identification by having habitat context while processing. To ensure comparability across the 18-year dataset, we harmonized the abundance metrics derived from the differing transcription protocols prior to analysis. For legacy data collected between 2012 and 2020 using the 3-minute interval method, we calculated abundance as the maximum count observed in any single time bin rather than summing across bins. This conservative approach prevents the double-counting of individuals that sing continuously throughout the recording. Conversely, for data processed or re-transcribed using the modern 1SPT protocol (time of first detection of each unique individual of each species; 2007–2011 and 2021–2026), abundance was defined as the total count of unique individuals detected over the full 10-minute duration. Specifically, in WildTrax maximum count of individuals was used (i.e. AMRO1, AMRO2, AMRO3 max of 3 represents 3 individuals total).
-
-```{r Transcription method table}
-#| warning: false
-#| echo: true
-#| eval: true
-#| message: false
-#| include: true
-#| label: tbl-transcriptions
-#| collapse: true
-#| code-fold: true
-#| tbl-cap: Transcription methods by year (2007–2026). Historical data (2007–2020) are undergoing re-transcription to align with the standardized protocol used from 2021 onwards.
-
-transcription_table <- tibble(
-  Years = c("2012-2020", "2021-2022", "2007-2011, 2023-2026"),
-  `Transcription Method` = c(
-    "3 Bins, abundance calculated from the bin with the highest count by species",
-    "Every new individual is tagged but cap of max 3 individuals.",
-    "Every new individual is tagged, no cap on abundance."
-  )
-)
-
-# Render the datatable
-datatable(transcription_table,
-          options = list(
-            searching = TRUE,
-            paging = TRUE,
-            pageLength = 10
-          )) |>
-  formatStyle(columns = colnames(transcription_table),
-              backgroundColor = styleEqual(c("NA"), "lightgray"))
-
-```
+Recordings were clipped and organized to include only the 10-minute count. Recordings are uploaded to WildTrax as clean 10-minute files with the voice note and observer notes removed. In WildTrax, individuals were counted by users scanning the spectrogram while listening to the audio output (@MacPhail2026_avian). Tags for each species-individual were drawn to encompass each signal (@fig-acousticprocessing). Transcribers also had location photos available to help with species identification by providing habitat context. To ensure comparability across the dataset, all recordings were reprocessed using the same protocol: count-removal over the full 10-minute duration (time of first detection of each unique individual of each species), with no cap on the abundance of individuals per species. Abundance was defined as the total count of unique individuals detected over the 10 minutes. Individuals were numbered sequentially within each species (e.g., AMRO1, AMRO2, AMRO3), so the highest individual index represents the total number of individuals detected (here, 3 individuals).
 
 ![WildTrax Acoustic Processing Interface (Version 2)](assets/acousticprocessing.png){#fig-acousticprocessing .float-left .fig-align-center}
 
@@ -820,10 +868,10 @@ janp_transects <- janp_main |>
 #| warning: false
 #| echo: false
 #| message: false
-#| eval: true
-#| include: true
+#| eval: false
+#| include: false
 
-# Function to run spatial test - output is a map of significant and non-significant clusters and their direction; also includes table of non-indepedent location as well as the Global Moran's I
+# Function to run spatial test - output is a map of significant and non-significant clusters and their direction; also includes table of non-independent locations as well as the Global Moran's I
 run_spatial_tests <- function(input) {
   
   input <- janp_main
@@ -928,8 +976,18 @@ return(lisa_map)
 
 }
 
-run_spatial_tests()
+lisa_map_final <- run_spatial_tests()
 
+```
+
+```{r Map spatial independence test}
+#| warning: false
+#| echo: false
+#| message: false
+#| eval: true
+#| include: false
+
+lisa_map_final
 ```
 
 ### New reference site comparisons
@@ -946,7 +1004,7 @@ Tekarra 9 site photos views from 2023 (A) pre-fire, 2025 (B) post-fire and 2026 
 
 ### Transcription observer comparisons
 
-Transcription methods varied (@tbl-transcriptions) over time. Recordings from 2007 to 2020 were classified by a small number of repeat observers (legacy), while subsequent data were classified by a random selection from many observers (WildTrax). To evaluate consistency between the legacy dataset and the modern WildTrax workflow, we analyzed a subset of recordings processed using both approaches. This included re-processed legacy recordings that 1) enabled total abundance estimates and 2) used new observers in WildTrax, allowing for direct comparison of individual observer performance between the legacy and modern protocols. For each dual-processed recording, we derived the maximum count of individuals per species identified by each specific observer. We used two different metrics to verify data continuity. First, we calculated pairwise Pearson correlations between observers to quantify consistency in abundance estimates and identify systematic deviations in counts. Second, to evaluate consistency in species detection (composition), we binarized the data to presence/absence and calculated Bray–Curtis dissimilarities between individual observers. We then applied hierarchical clustering to these dissimilarity scores to verify that the transition to WildTrax did not introduce observer-specific biases in species identification or community composition.
+Transcription methods varied over time. Recordings from 2007 to 2020 were classified by a small number of repeat observers (legacy), while subsequent data were classified by a random selection from many observers (WildTrax). To evaluate consistency between the legacy dataset and the modern WildTrax workflow, we analyzed recordings processed using both approaches. This included re-processed legacy recordings that 1) enabled total abundance estimates and 2) used new observers in WildTrax, allowing for direct comparison of individual observer performance between the legacy and modern protocols. For each dual-processed recording, we derived the maximum count of individuals per species identified by each specific observer. We used two different metrics to verify data continuity. First, we calculated pairwise Pearson correlations between observers to quantify consistency in abundance estimates and identify systematic deviations in counts. Second, to evaluate consistency in species detection (composition), we binarized the data to presence/absence and calculated Bray–Curtis dissimilarities between individual observers. We then applied hierarchical clustering to these dissimilarity scores to verify that the transition to WildTrax did not introduce observer-specific biases in species identification or community composition. The final models only included the new WildTrax transcription data and not those transcribed outside of WildTrax or with abundance caps.
 
 ### Selection of species and guilds for trend analysis
 
@@ -959,7 +1017,7 @@ Transcription methods varied (@tbl-transcriptions) over time. Recordings from 20
 
 species_select <- janp_main |>
   mutate(species_code = case_when(species_code == "VESP" ~ "FOSP", TRUE ~ species_code)) |>
-  filter(!(species_code %in% c("NONE","DOGG","HOMA","UROPAR","HORS","VIRA"))) |>
+  filter(!(species_code %in% c("NONE","DOGG","HOMA","UROPAR","HORS"))) |>
   filter(!(grepl('^Unidentified',species_common_name))) |>
   group_by(species_code) |>
   tally() |>
@@ -1043,7 +1101,6 @@ a_mat <- abund_sp %>% dplyr::select(-location, -year) %>% as.matrix()
 common <- intersect(colnames(a_mat), rownames(trait_mat))
 a_mat2     <- a_mat[, common, drop = FALSE]
 trait_mat2 <- trait_mat[common, , drop = FALSE]
-
 nonzero   <- rowSums(a_mat2) > 0
 a_mat3    <- a_mat2[nonzero, , drop = FALSE]
 sites3    <- abund_sp[nonzero, c("location","year")]
@@ -1142,25 +1199,43 @@ We characterized the shift in bird community composition on the VALLEY5 and TEKA
 
 To quantify temporal changes in bird populations and community composition from 2007 to 2026, we analyzed trends in species-specific abundance, in forest and alpine ecoregions separately, and grouping species by functional guilds. Analyses were designed to separate biological change from potential sampling and methodological effects, ensuring that observed patterns represented genuine ecological responses. This was achieved through a multi-step framework that (1) evaluated and modeled detection probability and methodological variability, (2) estimated detection-corrected abundance, and (3) evaluated long-term directional trends and associated shifts in functional and community-level diversity.
 
-INSERT Generalized framework model figure
-
 #### Detection-corrected abundance estimation
 
-Abundance was estimated using single-visit *N*-mixture abundance models implemented in the `detect::svabu()` function (@solymos2012conditional). This framework jointly models site-level abundance with observation and detection probability from single-visit counts as conditional likelihood estimates. The package and framework make it easy for users to add and interpret observation and detection covariates which supports logistical considerations for single-visit surveys. We first stratified analyses by ecoregion (alpine vs. forested), fitting separate detection-abundance models given the assumption site characteristics and ecological drivers are different in both ecoregions. Expected abundance per site visit was modelled using the latent abundance component (λ).
+Abundance was estimated with single-visit N-mixture models implemented in detect::svabu() (@solymos2012conditional). For site-visit $i$, the observed count $Y_i$ is the number of unique individuals detected over the 10-minute recording. It arises from a latent true abundance $N_i$ and a detection probability $p_i$:
+
+$$N_i \sim \text{Poisson}(\lambda_i), \qquad Y_i \mid N_i \sim \text{Binomial}(N_i,\, p_i)$$
+
+where $\lambda_i$ is expected abundance (log link) and $p_i$ is detection probability (logit link):
+
+$$\log(\lambda_i) = \mathbf{x}_i^{\top}\boldsymbol{\beta}, \qquad
+\text{logit}(p_i) = \mathbf{z}_i^{\top}\boldsymbol{\gamma}$$
+
+Here $\mathbf{x}_i$ holds the abundance covariates and $\mathbf{z}_i$ the detection covariates. Where the data supported it, the Poisson latent abundance was replaced with a zero-inflated Poisson (ZIP), with zero-inflation probability $\psi$ (assumed constant across sites in svabu()):
+
+$$P(N_i = 0) = \psi + (1-\psi)\,e^{-\lambda_i}, \qquad
+P(N_i = n) = (1-\psi)\,\frac{e^{-\lambda_i}\lambda_i^{\,n}}{n!}, \quad n \geq 1$$
+
+Zero-inflation was chosen per species and ecoregion with checking zeroinflation before model fitting. The package estimates $\boldsymbol{\beta}$ and $\boldsymbol{\gamma}$ by conditional maximum likelihood. Because $\lambda$ and $p$ are separated only through the choice of covariates and link functions, the abundance and detection covariate sets were specified a priori.
 
 #### Alpine model structure
 
 For alpine model selection, we constructed a candidate model set incorporating observation and detection covariates performed model selection ranked via BIC, which applies a stronger penalty for model complexity than AIC and is appropriate for large candidate model sets \[CITATION\]. We also determined distribution and zero-inflation of each model for each species and assigning the appropriate type prior to model runs. We scaled all continuous variables including year in order to detect temporal abundance trends. Julian date, hour, detection time, data type (method of data processing) were also included as detection covariates.
 
-- \*\*Abundance submodel
-- \*\*Detection submodel
+$$\log(\lambda_i) = \beta_0 + \beta_1\,\text{year}_i + \beta_2\,\text{Shrubs}_i + \beta_3\,\text{Coniferous}_i + \beta_4\,\text{Herbs}_i$$ $$\text{logit}(p_i) = \gamma_0 + \gamma_1\,\text{temperature}_i + \gamma_2\,\text{wind}_i + \gamma_3\,\text{data\_type}_i + \gamma_4\,\text{detection\_time}_i$$
+
+Abundance submodel: log-linear in centered year and in the shrub, coniferous and herbaceous cover covariates. $\beta_1$ is the temporal trend, the proportional change in expected abundance per unit of year_c (per SD if scaled). The annual rate of change is $e^{\beta_1}-1$.
+
+Detection submodel: logit-linear in temperature, wind, data type and detection time.
 
 #### Forested model structure
 
 In the forest model selection, the candidate model set was again ranked via BIC but included the following ecoregion-specific variables: scaled variables for year, shrub cover, conifer cover, wetlands, herbaceous cover, and rock and soil (bedrock, exposed soil). The burned class exclusive to TEKARRA and VALLEY5 locations in 2026 was added to models but created complexity in the models by variance inflation factor testing.
 
-- \*\*Abundance submodel
-- \*\*Detection submodel
+$$\log(\lambda_i) = \beta_0 + \beta_1\,\text{year}_i + \beta_2\,\text{Coniferous}_i + \beta_3\,\text{Wetland}_i + \beta_4\,\text{elevation}_i$$ $$\text{logit}(p_i) = \gamma_0 + \gamma_1\,\text{temperature}_i + \gamma_2\,\text{wind}_i + \gamma_3\,\text{julian}_i + \gamma_4\,\text{hour}_i + \gamma_5\,\text{detection\_time}_i + \gamma_6\,\text{data\_type}_i$$
+
+Abundance submodel: log-linear in centered year, conifer cover, wetland cover and elevation.
+
+Detection submodel: logit-linear in temperature, wind, Julian date, hour, detection time and data type.
 
 #### Percent change evaluation
 
@@ -1171,6 +1246,8 @@ Temporal trends were quantified using the modified Mann-Kendall test (@mann1945n
 Abundance estimates (λ̂) were joined with species-level migratory guild classifications and site-level climate data by location and year. Migratory guild labels were standardized prior to analysis. Data were aggregated to the year × ecoregion × migratory guild level by calculating mean abundance (λ̂) and mean climate variables, including spring temperature Tave), precipitation metrics, and associated anomalies. To facilitate comparison of temporal trends, variables were standardized (z-scored) within the full dataset. Scaled abundance and temperature were visualized over time using linear model fits within each guild–ecoregion combination. To quantify climate–abundance relationships, Pearson’s correlation coefficients (r) were calculated between mean annual temperature (T<sub>ave</sub>) and mean abundance (λ̂) for each migratory guild within each ecoregion, using one value per year to avoid pseudoreplication.
 
 #### Comparison with national models
+
+[TBA]
 
 # Results
 
@@ -1585,26 +1662,12 @@ Single-species trends, and their underlying coefficients with 95% CIs can be fou
 #| include: true
 #| results: hide
 
-pdf_fill <- pdf |>
-  group_by(site) |>
-  slice_max(year, with_ties = TRUE) |>
-  ungroup() |>
-  tidyr::uncount(4) |>
-  group_by(site, class) |>
-  mutate(year = 2023:2026) |>
-  ungroup()
-
-pdf_all <- bind_rows(
-  pdf |> mutate(year = as.integer(as.character(year))),
-  pdf_fill
-)
-
 janp_ready_trend <- janp_main |>
   mutate(equipment_make = case_when(year >= 2023 ~ "Wildlife Acoustics", 
                                     TRUE ~ "RiverForks"),
          equipment_model = case_when(year >= 2023 ~ "SM4",
                                      TRUE ~ "RiverForks")) |>
-  left_join(pdf_all, by = c("location" = "site", "year" = "year")) |>
+  left_join(hab_long |> select(location, year, class, proportion) |> distinct(), by = c("location" = "location", "year" = "year")) |>
   # Remove single year variables
   #inner_join(lc_150m, by = c("location" = "Point_ID")) |> 
   #inner_join(canopy_150m, by = c("location" = "Point_ID")) |>
@@ -1675,19 +1738,18 @@ janp_alpine <- janp_ready |>
                                         "observer", "detection_time")) |>
       mutate(individual_order = tidyr::replace_na(individual_order, 0)) |>
       filter(!(location == "WILCOX-5" & year == 2022), !is.infinite(individual_order)) |>
-      mutate(lc_group = case_when(landcover %in% c("Exposed_Barren_Land", "Rock_Rubble") ~ "Rock and Soil",
-                                   landcover %in% c("Wetland-Treed") ~ "Treed Wetland",
+      mutate(lc_group = case_when(landcover %in% c("rock", "soil") ~ "Rock and Soil",
                                    TRUE ~ landcover)) |>
       dplyr::select(-c(landcover)) |>
       group_by(location, data_type, elevation, ecoregion, temperature, wind, recording_date_time, observer, individual_order, year, hour, julian, detection_time) |>
       pivot_wider(names_from = lc_group, values_from = proportion, values_fill = 0, values_fn = sum) |>
       ungroup() |>
-      mutate(across(c(elevation, Shrubs, Coniferous, Herbs, `Rock and Soil`, julian, hour, temperature, wind, detection_time), ~ as.numeric(scale(.x)))) |>
+      mutate(across(c(elevation, low_shrubs, burn_scars, tall_shrubs, treed_coniferous, treed_broadleaf, herbaceous, `Rock and Soil`, julian, hour, temperature, wind, detection_time), ~ as.numeric(scale(.x)))) |>
       mutate(year_c = scale(year)) |>
       distinct()
 
     print(paste0("Modelling alpine for ", spp))
-    fit_alpine <- svabu(individual_order ~ year_c + Shrubs + Coniferous + Herbs | temperature + wind + data_type + detection_time,
+    fit_alpine <- svabu(individual_order ~ year_c + low_shrubs + tall_shrubs + treed_coniferous + herbaceous | temperature + wind + detection_time,
                          data = jpt_alpine, zeroinfl = check_zeroinfl(jpt_alpine, "individual_order"))
     summary(fit_alpine)
 
@@ -1779,21 +1841,20 @@ janp_alpine <- janp_ready |>
                                           "observer", "detection_time")) |>
       mutate(individual_order = tidyr::replace_na(individual_order, 0)) |>
       filter(!(location == "WILCOX-5" & year == 2022), !is.infinite(individual_order)) |>
-      mutate(lc_group = case_when(landcover %in% c("Exposed_Barren_Land", "Rock_Rubble") ~ "Rock and Soil",
-                                   landcover %in% c("Wetland-Treed") ~ "Treed Wetland",
-                                   TRUE ~ landcover), .after = landcover) |>
+      mutate(lc_group = case_when(landcover %in% c("rock", "soil") ~ "Rock and Soil",
+                                   TRUE ~ landcover)) |>
       dplyr::select(-c(landcover)) |>
       group_by(location, elevation, ecoregion, temperature, wind, recording_date_time, observer, detection_time, individual_order, year, hour, julian) |>
       pivot_wider(names_from = lc_group, values_from = proportion, values_fill = 0, values_fn = sum) |>
       ungroup() |>
-      mutate(across(c(elevation, Shrubs, Coniferous, Broadleaf, Mixedwood, Wetland, julian, hour, temperature, wind, detection_time), scale)) |>
+      mutate(across(c(elevation, low_shrubs, tall_shrubs, treed_coniferous, treed_broadleaf, treed_mixed, water, julian, hour, temperature, wind, detection_time), scale)) |>
       mutate(year_c = scale(year)) |>
-      mutate_at(vars(elevation, Shrubs, Coniferous, Broadleaf, Mixedwood, Wetland, julian, hour, temperature, wind, detection_time, year_c), as.numeric) |>
+      mutate_at(vars(elevation, low_shrubs, tall_shrubs, treed_coniferous, treed_broadleaf, treed_mixed, water, julian, hour, temperature, wind, detection_time, year_c), as.numeric) |>
       distinct() |>
       filter(!is.na(elevation))
 
     print(paste0("Modelling forested for ", spp))
-    fit_forested <- svabu(individual_order ~ year_c + Coniferous + Wetland + elevation | temperature + wind + julian + hour + detection_time + data_type, data = jpt_forested, zeroinfl = check_zeroinfl(jpt_forested, "individual_order"))
+    fit_forested <- svabu(individual_order ~ year_c + treed_coniferous + water + elevation | temperature + wind + julian + hour + detection_time, data = jpt_forested, zeroinfl = check_zeroinfl(jpt_forested, "individual_order"))
     summary(fit_forested)
     
     model_fit_forested <- if (!is.null(fit_forested)) {
@@ -1857,7 +1918,6 @@ janp_alpine <- janp_ready |>
 #| message: false
 #| include: true
 
-# missed 32-SAVS forested,51-HOLA forested,
 trendz_new <- janp_main |>
   mutate(ecoregion = case_when(ecoregion %in% c("Alpine") ~ "Alpine",
                                ecoregion %in% c("Upper Subalpine", "Lower Subalpine", "Montane") ~ "Forested")) |>
@@ -1874,7 +1934,7 @@ trendz_new <- janp_main |>
   #filter(!ecoregion_total<20) |>
   dplyr::select(-c(ecoregion, ecoregion_total)) |>
   distinct() |>
-  slice(1:11) |> #21 missing AMPI
+  slice(1:3) |> 
   mutate(trend = map(species_code, run_trend))
 
 trendzz <- bind_rows(trendz_new)
@@ -2016,6 +2076,7 @@ return(p1 / p2)
 #| echo: false
 #| message: false
 #| results: asis
+#| fig-width: 10
 
 species_list <- plot_dat_new |>
   distinct(species_code) |>
@@ -2350,6 +2411,8 @@ datatable(clim_guilds |>
 
 ### Comparison with national models
 
+[TBA]
+
 # Discussion and recommendations
 
 ## Flocking and gregarious species
@@ -2368,6 +2431,8 @@ Climate variables beyond immediate survey conditions are not currently included 
 
 This is an important next step given the breadth of climate-driven change already documented in bird communities across western North America. Poleward range shifts are estimated at 1.1–2.2 km per year (Martins et al. 2024; Neate-Clegg et al. 2024), upslope elevational shifts average 1.2 m per year — with considerable among-species variability ranging from 10.4 m downslope to 18.1 m upslope — and breeding phenology has advanced by approximately 0.08 days per year (Neate-Clegg et al. 2024). If species are tracking shifting thermal conditions by moving upslope or arriving earlier, abundance trends estimated at fixed monitoring locations may partly reflect distributional change rather than true population change. Incorporating temperature or other climate covariates into the svabu abundance process would allow these signals to be partitioned more cleanly and would substantially strengthen the inferential value of long-term trend estimates.
 
+# Appendix
+
 ## Single-species trend models
 
 ```{r All single-species trend models}
@@ -2380,15 +2445,30 @@ This is an important next step given the breadth of climate-driven change alread
 #| fig-width: 12
 #| fig-height: 10
 
-species_list2 <- plot_dat_new |> select(species_code) |> distinct() |> arrange(species_code) |> pull()
-
-cat("::: {.panel-tabset}\n")
+species_list2 <- plot_dat_new |>
+  distinct(species_code) |>
+  arrange(species_code) |>
+  pull(species_code)
 
 purrr::walk(species_list2, function(sp) {
-  cat(paste0("## ", sp, "\n\n"))
-  print(plot_trend_coef(sp))
-  cat("\n\n")
+  cat(paste0(
+    '<button class="btn btn-outline-primary species-btn2" ',
+    'onclick="document.querySelectorAll(\'.species-plot2\').forEach(e => e.style.display=\'none\'); ',
+    'document.getElementById(\'plot2-', sp, '\').style.display=\'block\';">',
+    sp, '</button> '
+  ))
 })
 
-cat(":::\n")
+cat('<div style="margin-top: 1em;">')
+
+purrr::walk(species_list2, function(sp) {
+  cat(paste0(
+    '<div id="plot2-', sp, '" class="species-plot2" style="display:none;">',
+    '\n\n'
+  ))
+  print(plot_trend_coef(sp))
+  cat('\n\n</div>\n')
+})
+
+cat('</div>')
 ```
