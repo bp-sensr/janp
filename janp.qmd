@@ -1934,7 +1934,7 @@ trendz_new <- janp_main |>
   #filter(!ecoregion_total<20) |>
   dplyr::select(-c(ecoregion, ecoregion_total)) |>
   distinct() |>
-  slice(1:3) |> 
+  slice(1:8) |> 
   mutate(trend = map(species_code, run_trend))
 
 trendzz <- bind_rows(trendz_new)
@@ -2439,7 +2439,6 @@ This is an important next step given the breadth of climate-driven change alread
 #| warning: false
 #| echo: false
 #| message: false
-#| results: asis
 #| label: fig-trend-points-all
 #| tbl-cap: Summary of trend of species by ecoregion with coefficients for all species that were able to run through the model structure.
 #| fig-width: 12
