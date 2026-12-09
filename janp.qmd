@@ -1353,10 +1353,6 @@ Some of these analyses are still a work-in-progress. Check back soon for updates
 
 # Results
 
-::: {.callout-note collapse="true" style="background-color: #f4f4f4; padding: 20px;"}
-Some of these analyses are still a work-in-progress. Check back soon for updates and additional details.
-:::
-
 ## New reference site comparisons
 
 Multivariate dispersion was similar between the new reference transects (COTTONWOOD, MUSHROOM) and established montane controls (PERMDISP; *F* = 0.004, *p* = 0.956). Although control transects exhibited a slightly higher median distance to centroid (mean = 0.407), their distributions overlapped strongly with those of the new montane reference transects (mean = 0.406), indicating no evidence of increased dispersion or outliers unique to the new sites (@fig-control-transect). This suggests that the new reference transects are not compositionally distinct from existing montane transects and fall within the natural variability of montane bird communities already sampled. Consequently, the addition of these sites is unlikely to introduce systematic bias, supporting their use as valid representatives of montane bird communities for pre- and post-fire comparisons.
@@ -1754,7 +1750,11 @@ ggplot(data = rda_scores_fire, aes(x = RDA1, y = PC1)) +
 
 ### Single-species trends
 
-Single-species trends, and their underlying coefficients with 95% CIs can be found in tabset below and @tbl-trend. The full outline of declines over the entire period can be seen in @fig-trend-vert. Across ecoregions during the full study period, the proportion of species in decline differed substantially. In the forested ecoregion, 28 of 67 species exhibited declining trends, corresponding to 41.8% of assessed species. In contrast, the alpine ecoregion showed fewer declines, with 11 of 35 species classified as decreasing, representing 31.4% of species with estimated trends. These results indicate a higher prevalence of declining species in forested systems relative to alpine environments over the study period. However, the number of species with sufficient data to estimate trends was lower in the alpine ecoregion.
+::: {.callout-note collapse="true" style="background-color: #f4f4f4; padding: 20px;"}
+Some of these analyses are still a work-in-progress. Check back soon for updates and additional details.
+:::
+
+Single-species trends, and their underlying coefficients with 95% CIs can be found in tabset below and @tbl-trend. The full outline of declines over the entire period can be seen in @fig-trend-vert. Across ecoregions during the full study period, the proportion of species in decline differed substantially. In the forested ecoregion, N of N species exhibited declining trends, corresponding to N% of assessed species. In contrast, the alpine ecoregion showed fewer declines, with N of N species classified as decreasing, representing N% of species with estimated trends. These results indicate a higher prevalence of declining species in forested systems relative to alpine environments over the study period. However, the number of species with sufficient data to estimate trends was lower in the alpine ecoregion.
 
 ```{r Run trend}
 #| warning: false
@@ -2240,6 +2240,11 @@ ggplot(trend_table_new |>
 
 ### Guild trends
 
+::: {.callout-note collapse="true" style="background-color: #f4f4f4; padding: 20px;"}
+Some of these analyses are still a work-in-progress. Check back soon for updates and additional details.
+:::
+
+
 Trends grouped by guild can be found at @fig-trend-guilds-mig, @fig-trend-guilds-hab, @fig-trend-guilds-feeding, @fig-trend-guilds-trait and associated tables (@tbl-trend-mig-guild, @tbl-trend-hab-guild, @tbl-trend-guilds-feeding, and @tbl-trend-guilds-trait). Across guild classifications, consistent patterns emerged alongside notable ecoregional differences. Declines were most pronounced among long-distance migrants in both ecoregions, indicating that species reliant on migratory connectivity are disproportionately affected regardless of habitat context. In contrast, short-distance migrants showed comparatively low rates of decline, particularly in the forested ecoregion, suggesting greater resilience or stability within regional movement strategies. Winter residents exhibited intermediate but still elevated declines, especially in forested systems. Habitat associations revealed stronger divergence between ecoregions. In alpine environments, interpretation was limited by smaller sample sizes, though forest generalists showed moderate declines, suggesting some sensitivity even among broadly adaptable species. In forested systems, declines were concentrated among grassland–shrubland–alpine species and habitat generalists, pointing to potential pressures on species using open or transitional habitats within predominantly forested landscapes. Late-succession forest species and forest generalists exhibited more moderate declines, while wetland-associated species appeared comparatively stable. Dietary guilds further reinforced these patterns of ecological sensitivity. In alpine systems, declines were most evident among granivore–herbivores, while other feeding guilds showed moderate or uncertain trends due to limited data. In forested systems, aerial insectivores exhibited the strongest declines of any guild, aligning with broader evidence of vulnerability in this group, while granivore–herbivores and insect gleaners also showed notable declines. Other dietary groups, including granivore–insectivores, aquatic species, and omnivores, showed comparatively lower or more variable rates of decline.
 
 ```{r Guild trend setup}
@@ -2436,6 +2441,10 @@ datatable(trend_guild |>
 ```
 
 ### Trends with climate
+
+::: {.callout-note collapse="true" style="background-color: #f4f4f4; padding: 20px;"}
+Some of these analyses are still a work-in-progress. Check back soon for updates and additional details.
+:::
 
 Correlations between mean annual temperature and abundance were weak and not statistically significant across all migratory guilds and ecoregions (@fig-trend-climate, \|r\| ≤ 0.41, p \> 0.05). In alpine systems, winter residents showed the strongest negative association (r = -0.41, p = 0.093), while short-distance migrants exhibited a weaker negative trend (r = -0.17, p = 0.499). Long-distance migrants showed little relationship with temperature (r = 0.08, p = 0.744). In forested systems, all guilds exhibited negative correlations, with the strongest observed in long-distance migrants (r = -0.39, p = 0.123), followed by short-distance migrants (r = -0.31, p = 0.235) and winter residents (r = -0.27, p = 0.293). Overall, these results indicate no statistically supported relationship between temperature and abundance, although the predominance of negative correlations suggests a consistent but weak tendency for abundance to decline with increasing temperature across guilds.
 
