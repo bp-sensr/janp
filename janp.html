@@ -299,6 +299,22 @@ Note
 </div>
 <section id="project-highlights" class="level1">
 <h1>Project Highlights</h1>
+<div class="callout callout-style-default callout-note callout-titled" style="background-color: #f4f4f4; padding: 20px;">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Some of these analyses are still a work-in-progress. Check back soon for updates and additional details.</p>
+</div>
+</div>
+</div>
 <ul>
 <li>Acoustic recordings from 2007–2026 in Jasper National Park were analyzed to assess bird abundance trends relative to a ±2.5% annual change threshold as part of the Park’s ecological integrity monitoring program.</li>
 <li>A single-visit N-mixture abundance model was applied to 13 alpine and 13 forested species, accounting for detection and observation covariates in each ecoregion.</li>
@@ -343,7 +359,7 @@ Note
 <h2 class="anchored" data-anchor-id="bird-surveys">Bird surveys</h2>
 <p>Monitoring for forest and alpine birds in Jasper National Park has been conducted annually since 2007 across a core set of 129 sites, with 20 sites that were added in 2026 after the Jasper 2024 fire (see <a href="#sec-jasper-fire" class="quarto-xref">Section&nbsp;4.5.7</a>). To ensure long-term feasibility, sites were clustered along transects, and transects were randomly selected from hiking trails that were at least 500 m away from roads and were at least five kilometers apart. To sample the diversity of birds in the park, transects were stratified by ecological region. Songbird data were collected using autonomous recording units (ARUs; <span class="citation" data-cites="aru-overview">Shonfield and Bayne (<a href="#ref-aru-overview" role="doc-biblioref">2017</a>)</span>) deployed by field staff to capture one 10-minute recording per point count annually. Surveys were scheduled consistently each breeding season in June and early July, starting 30 minutes before sunrise. Technicians walked transects containing nine or ten points, each spaced at least 300 m apart to prevent duplicate detections and ensure independence of locations (but see <a href="#sec-independent-locations" class="quarto-xref">Section&nbsp;4.5.1</a>). At each location, the ARU was set up, and technicians moved 10–20 m away to minimize disturbance, allowing at least 11 minutes of recording to capture voice notes and the standardized 10-minute survey period. Five covariates thought to influence detection or abundance were recorded: start time, wind speed (km/h), temperature (°C), cloud cover (overcast, broken, scattered, clear) and recording equipment. Recording equipment varied throughout the course of the study. During the 2021 and 2022 field seasons, paired recordings were collected concurrently at each site using both Wildlife Acoustics SM4 autonomous recording units and the original recording devices (Riverforks CZM or Zoom H2N Pro, depending on site-specific deployment). This dual-recording approach was implemented to support calibration and continuity across equipment types. However, to maintain consistency in data processing, only recordings from the original devices were transcribed and included in the final analyses for those years. Beginning in 2023, recordings were collected exclusively using SM4 units.</p>
 <div class="callout callout-style-default callout-note callout-titled" style="background-color: #f4f4f4; padding: 20px;">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -352,7 +368,7 @@ Note
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The 2012 field season was reduced significantly and was not included in some of the subsequent analyses. Refer to <a href="#tbl-loc-summary" class="quarto-xref">Table&nbsp;1</a> for more information.</p>
 </div>
@@ -576,7 +592,7 @@ Figure&nbsp;5: Performance of each acoustic classifier on the Jasper dataset.
 <section id="analytical-methods" class="level2">
 <h2 class="anchored" data-anchor-id="analytical-methods">Analytical methods</h2>
 <div class="callout callout-style-default callout-note callout-titled" style="background-color: #f4f4f4; padding: 20px;">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -585,7 +601,7 @@ Note
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>For the purpose of these analyses, abundance was defined as the count of individuals detected during point counts, rather than as a density x area relationship. All analyses took place in R 4.6.0 ‘Because it was There’.</p>
 </div>
@@ -717,28 +733,6 @@ P(N_i = n) = (1-\psi)\frac{e^{-\lambda_i}\lambda_i^n}{n!}, \qquad n \geq 1
 <section id="comparison-with-national-models" class="level4">
 <h4 class="anchored" data-anchor-id="comparison-with-national-models">Comparison with national models</h4>
 <div class="callout callout-style-default callout-note callout-titled" style="background-color: #f4f4f4; padding: 20px;">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-4" class="callout-4-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>Some of these analyses are still a work-in-progress. Check back soon for updates and additional details.</p>
-</div>
-</div>
-</div>
-</section>
-</section>
-</section>
-</section>
-<section id="results" class="level1">
-<h1>Results</h1>
-<div class="callout callout-style-default callout-note callout-titled" style="background-color: #f4f4f4; padding: 20px;">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
@@ -754,6 +748,12 @@ Note
 </div>
 </div>
 </div>
+</section>
+</section>
+</section>
+</section>
+<section id="results" class="level1">
+<h1>Results</h1>
 <section id="new-reference-site-comparisons-1" class="level2">
 <h2 class="anchored" data-anchor-id="new-reference-site-comparisons-1">New reference site comparisons</h2>
 <p>Multivariate dispersion was similar between the new reference transects (COTTONWOOD, MUSHROOM) and established montane controls (PERMDISP; <em>F</em> = 0.004, <em>p</em> = 0.956). Although control transects exhibited a slightly higher median distance to centroid (mean = 0.407), their distributions overlapped strongly with those of the new montane reference transects (mean = 0.406), indicating no evidence of increased dispersion or outliers unique to the new sites (<a href="#fig-control-transect" class="quarto-xref">Figure&nbsp;6</a>). This suggests that the new reference transects are not compositionally distinct from existing montane transects and fall within the natural variability of montane bird communities already sampled. Consequently, the addition of these sites is unlikely to introduce systematic bias, supporting their use as valid representatives of montane bird communities for pre- and post-fire comparisons.</p>
@@ -876,7 +876,23 @@ Figure&nbsp;12: Community matrix of species associations before and after the Ja
 <h2 class="anchored" data-anchor-id="trends">Trends</h2>
 <section id="single-species-trends" class="level3">
 <h3 class="anchored" data-anchor-id="single-species-trends">Single-species trends</h3>
-<p>Single-species trends, and their underlying coefficients with 95% CIs can be found in tabset below and <a href="#tbl-trend" class="quarto-xref">Table&nbsp;4</a>. The full outline of declines over the entire period can be seen in <a href="#fig-trend-vert" class="quarto-xref">Figure&nbsp;13</a>. Across ecoregions during the full study period, the proportion of species in decline differed substantially. In the forested ecoregion, 28 of 67 species exhibited declining trends, corresponding to 41.8% of assessed species. In contrast, the alpine ecoregion showed fewer declines, with 11 of 35 species classified as decreasing, representing 31.4% of species with estimated trends. These results indicate a higher prevalence of declining species in forested systems relative to alpine environments over the study period. However, the number of species with sufficient data to estimate trends was lower in the alpine ecoregion.</p>
+<div class="callout callout-style-default callout-note callout-titled" style="background-color: #f4f4f4; padding: 20px;">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Some of these analyses are still a work-in-progress. Check back soon for updates and additional details.</p>
+</div>
+</div>
+</div>
+<p>Single-species trends, and their underlying coefficients with 95% CIs can be found in tabset below and <a href="#tbl-trend" class="quarto-xref">Table&nbsp;4</a>. The full outline of declines over the entire period can be seen in <a href="#fig-trend-vert" class="quarto-xref">Figure&nbsp;13</a>. Across ecoregions during the full study period, the proportion of species in decline differed substantially. In the forested ecoregion, N of N species exhibited declining trends, corresponding to N% of assessed species. In contrast, the alpine ecoregion showed fewer declines, with N of N species classified as decreasing, representing N% of species with estimated trends. These results indicate a higher prevalence of declining species in forested systems relative to alpine environments over the study period. However, the number of species with sufficient data to estimate trends was lower in the alpine ecoregion.</p>
 <div class="cell">
 <div id="tbl-trend" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -930,6 +946,22 @@ Figure&nbsp;13: Percent change in average abundance trend per species and ecoreg
 </section>
 <section id="guild-trends" class="level3">
 <h3 class="anchored" data-anchor-id="guild-trends">Guild trends</h3>
+<div class="callout callout-style-default callout-note callout-titled" style="background-color: #f4f4f4; padding: 20px;">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Some of these analyses are still a work-in-progress. Check back soon for updates and additional details.</p>
+</div>
+</div>
+</div>
 <p>Trends grouped by guild can be found at <a href="#fig-trend-guilds-mig" class="quarto-xref">Figure&nbsp;14</a>, <a href="#fig-trend-guilds-hab" class="quarto-xref">Figure&nbsp;15</a>, <a href="#fig-trend-guilds-feeding" class="quarto-xref">Figure&nbsp;16</a>, <a href="#fig-trend-guilds-trait" class="quarto-xref">Figure&nbsp;17</a> and associated tables (<a href="#tbl-trend-mig-guild" class="quarto-xref">Table&nbsp;5</a>, <a href="#tbl-trend-hab-guild" class="quarto-xref">Table&nbsp;6</a>, <a href="#tbl-trend-guilds-feeding" class="quarto-xref">Table&nbsp;7</a>, and <a href="#tbl-trend-guilds-trait" class="quarto-xref">Table&nbsp;8</a>). Across guild classifications, consistent patterns emerged alongside notable ecoregional differences. Declines were most pronounced among long-distance migrants in both ecoregions, indicating that species reliant on migratory connectivity are disproportionately affected regardless of habitat context. In contrast, short-distance migrants showed comparatively low rates of decline, particularly in the forested ecoregion, suggesting greater resilience or stability within regional movement strategies. Winter residents exhibited intermediate but still elevated declines, especially in forested systems. Habitat associations revealed stronger divergence between ecoregions. In alpine environments, interpretation was limited by smaller sample sizes, though forest generalists showed moderate declines, suggesting some sensitivity even among broadly adaptable species. In forested systems, declines were concentrated among grassland–shrubland–alpine species and habitat generalists, pointing to potential pressures on species using open or transitional habitats within predominantly forested landscapes. Late-succession forest species and forest generalists exhibited more moderate declines, while wetland-associated species appeared comparatively stable. Dietary guilds further reinforced these patterns of ecological sensitivity. In alpine systems, declines were most evident among granivore–herbivores, while other feeding guilds showed moderate or uncertain trends due to limited data. In forested systems, aerial insectivores exhibited the strongest declines of any guild, aligning with broader evidence of vulnerability in this group, while granivore–herbivores and insect gleaners also showed notable declines. Other dietary groups, including granivore–insectivores, aquatic species, and omnivores, showed comparatively lower or more variable rates of decline.</p>
 <div class="cell">
 <div class="cell-output-display">
@@ -1050,6 +1082,22 @@ Table&nbsp;8: Summary of trend of species grouped by trait guild and ecoregion
 </section>
 <section id="trends-with-climate" class="level3">
 <h3 class="anchored" data-anchor-id="trends-with-climate">Trends with climate</h3>
+<div class="callout callout-style-default callout-note callout-titled" style="background-color: #f4f4f4; padding: 20px;">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Some of these analyses are still a work-in-progress. Check back soon for updates and additional details.</p>
+</div>
+</div>
+</div>
 <p>Correlations between mean annual temperature and abundance were weak and not statistically significant across all migratory guilds and ecoregions (<a href="#fig-trend-climate" class="quarto-xref">Figure&nbsp;18</a>, |r| ≤ 0.41, p &gt; 0.05). In alpine systems, winter residents showed the strongest negative association (r = -0.41, p = 0.093), while short-distance migrants exhibited a weaker negative trend (r = -0.17, p = 0.499). Long-distance migrants showed little relationship with temperature (r = 0.08, p = 0.744). In forested systems, all guilds exhibited negative correlations, with the strongest observed in long-distance migrants (r = -0.39, p = 0.123), followed by short-distance migrants (r = -0.31, p = 0.235) and winter residents (r = -0.27, p = 0.293). Overall, these results indicate no statistically supported relationship between temperature and abundance, although the predominance of negative correlations suggests a consistent but weak tendency for abundance to decline with increasing temperature across guilds.</p>
 <div class="cell">
 <div class="cell-output-display">
@@ -1084,7 +1132,7 @@ Table&nbsp;9: Pearson’s correlations between average spring temperature using 
 <section id="comparison-with-national-models-1" class="level3">
 <h3 class="anchored" data-anchor-id="comparison-with-national-models-1">Comparison with national models</h3>
 <div class="callout callout-style-default callout-note callout-titled" style="background-color: #f4f4f4; padding: 20px;">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1093,7 +1141,7 @@ Note
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Some of these analyses are still a work-in-progress. Check back soon for updates and additional details.</p>
 </div>

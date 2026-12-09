@@ -215,7 +215,8 @@ janp_main <- bind_rows(old_s_max, janp_aru) |>
 This report is dynamically generated, meaning its results may evolve with the addition of new data or further analyses. For the most recent updates, refer to the publication date and feel free to reach out to the authors.
 :::
 
-```{r setup, include=FALSE}
+```{r Setup Summary Percentages, include=FALSE}
+
 pct_dec <- function(data, group_var) {
   data |>
     filter(!is.na(trend_ecoregion), !is.na({{ group_var }})) |>
@@ -1303,7 +1304,7 @@ $$
 P(N_i = n) = (1-\psi)\frac{e^{-\lambda_i}\lambda_i^n}{n!}, \qquad n \geq 1
 $$
 
-Zero-inflation was evaluated separately for each species and ecoregion using `check_zeroinfl()` before model fitting. The appropriate abundance distribution was then specified for each model. The package estimates $\boldsymbol{\beta}$ and $\boldsymbol{\gamma}$ by conditional maximum likelihood. Because $\lambda$ and $p$ are separated through the choice of covariates and link functions, abundance and detection covariate sets were specified separately for each ecoregion based on ecological relevance and data availability.
+Zero-inflation was evaluated separately for each species and ecoregion using `check_zeroinfl()` before model fitting. The appropriate abundance distribution was then specified for each model. The package estimates $\boldsymbol{\beta}$ and $\boldsymbol{\gamma}$ by conditional maximum likelihood. Because $\lambda$ and $p$ are separated through the choice of covariates and link functions, abundance and detection covariate sets were specified separately for each ecoregion based on ecological relevance and data availability. To quantify uncertainty in model estimates, parametric uncertainty was evaluated using bootstrap resampling. For each species-specific model, sampling locations were resampled with replacement, and the `svabu()` model was refitted to each bootstrap replicate. The resulting distribution of parameter estimates was used to characterize uncertainty in estimated abundance and temporal trends, with 95% bootstrap confidence intervals calculated from the 2.5th and 97.5th percentiles of the bootstrap distributions.
 
 #### Alpine model structure
 
