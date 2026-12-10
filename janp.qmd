@@ -1759,7 +1759,7 @@ ggplot(data = rda_scores_fire, aes(x = RDA1, y = PC1)) +
 Some of these analyses are still a work-in-progress. Check back soon for updates and additional details.
 :::
 
-Single-species trends, and their underlying coefficients with 95% CIs can be found in tabset below and @tbl-trend. The full outline of declines over the entire period can be seen in @fig-trend-vert. Across ecoregions during the full study period, the proportion of species in decline differed substantially. In the forested ecoregion, N of N species exhibited declining trends, corresponding to N% of assessed species. In contrast, the alpine ecoregion showed fewer declines, with N of N species classified as decreasing, representing N% of species with estimated trends. These results indicate a higher prevalence of declining species in forested systems relative to alpine environments over the study period. However, the number of species with sufficient data to estimate trends was lower in the alpine ecoregion.
+Single-species abundance trends, including their underlying coefficients and 95% confidence intervals, are presented in the tabset below and @tbl-trend. The overall distribution of trends across the study period is shown in @fig-trend-vert. Acoustic recordings from r paste0(min(janp_main$year),"–",max(janp_main$year)) in Jasper National Park were used to assess abundance trends relative to a ±2.5% annual change threshold. Single-visit N-mixture models were fitted to r coefz_long_new |> filter(ecoregion == "Alpine") |> distinct(species_code) |> nrow() alpine and r coefz_long_new |> filter(ecoregion == "Forested") |> distinct(species_code) |> nrow() forested species, accounting for detection and observation covariates. Across the study period, the proportion of species exhibiting declining abundance trends differed between ecoregions, with declines generally more prevalent in forested environments than in alpine environments. These results highlight differences in the prevalence of declining bird populations between ecoregions, although the number of species with sufficient data to estimate trends was lower in the alpine ecoregion.
 
 ```{r Run trend}
 #| warning: false
@@ -2109,6 +2109,19 @@ plot_dat_new <- trendzz |>
   distinct() |>
   filter(!is.na(ecoregion))
 
+```
+
+```{r Coefficients table}
+#| warning: false
+#| echo: false
+#| eval: true
+#| message: false
+#| include: true
+#| code-fold: true
+#| label: tbl-trend
+#| tbl-cap: Summary of coefficients
+
+datatable(coefz_long_new)
 ```
 
 ```{r Join to trend status of State of Canada Birds (2024)}
