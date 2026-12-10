@@ -67,7 +67,7 @@ library(spdep) # Spatial dependence
 library(tidytext) # Pretty text
 library(tidyverse) # Universe of data wrangling functions (dplyr, purrr, tidyr, ggplot2)
 library(vegan) # Multivariate data analysis
-library(wildrtrax) # Environmental sensor data to and from WildTrax
+library(wildrtrax) # Environmental sensor datas to and from WildTrax
 
 # Authorize into WildTrax
 wt_auth()
@@ -2054,7 +2054,7 @@ run_trend <- function(spp) {
 #| message: false
 #| include: true
 
-trendz_neww5 <- janp_main |>
+trendz_neww6 <- janp_main |>
   mutate(ecoregion = case_when(ecoregion %in% c("Alpine") ~ "Alpine",
                                ecoregion %in% c("Upper Subalpine", "Lower Subalpine", "Montane") ~ "Forested")) |>
   group_by(species_code, ecoregion) |>
@@ -2070,10 +2070,10 @@ trendz_neww5 <- janp_main |>
   #filter(!ecoregion_total<20) |>
   dplyr::select(-c(ecoregion, ecoregion_total)) |>
   distinct() |>
-  slice(81:100) |>  
+  slice(101:166) |>  
   mutate(trend = map(species_code, run_trend))
 
-trendzz <- bind_rows(trendz_neww, trendz_neww2, trendz_neww3, trendz_neww4, trendz_neww5)
+trendzz <- bind_rows(trendz_neww, trendz_neww2, trendz_neww3, trendz_neww4, trendz_neww5, trendz_neww6)
 
 coefz_new <- trendzz |>
   mutate(model_alpine = map(trend, ~ .x[[4]])) %>%
