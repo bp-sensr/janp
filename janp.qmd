@@ -1770,6 +1770,7 @@ Single-species trends, and their underlying coefficients with 95% CIs can be fou
 #| results: hide
 
 janp_ready_trend <- janp_main |>
+  filter(!year == 2026) |>
   mutate(equipment_make = case_when(year >= 2023 ~ "Wildlife Acoustics", 
                                     TRUE ~ "RiverForks"),
          equipment_model = case_when(year >= 2023 ~ "SM4",
@@ -1789,8 +1790,10 @@ check_zeroinfl <- function(df, response_col, alpha = 0.05) { response_col <- as.
 # Trend function
 run_trend <- function(spp) {
   
+  # Set seeds
   set.seed(123)
 
+  # Ready everything
   janp_ready <- janp_ready_trend |>
     group_by(location, recording_date_time) |>
     mutate(n_data_type = n_distinct(data_type)) |>
@@ -1802,17 +1805,18 @@ run_trend <- function(spp) {
     distinct() |>
     wt_tidy_species(remove = c("mammal", "amphibian", "abiotic", "insect", "human", "unknown"), zerofill = TRUE)
 
+  ##### Alpine Data Block #####
+  # Filter and setup Alpine data
   selected_alpine <- janp_ready |>
     filter(ecoregion == "Alpine") |>
     distinct(location, recording_date_time, observer) |>
     group_by(location, recording_date_time) |>
     slice_sample(n = 1) |>
     ungroup()
-
-# Keep all records belonging to the randomly selected observer
-janp_alpine <- janp_ready |>
-  filter(ecoregion == "Alpine") |>
-  semi_join(selected_alpine, by = c("location", "recording_date_time", "observer"))
+  
+  janp_alpine <- janp_ready |>
+    filter(ecoregion == "Alpine") |>
+    semi_join(selected_alpine, by = c("location", "recording_date_time", "observer"))
 
   base_zero_alpine <- janp_alpine |>
     dplyr::select(location, data_type, elevation, ecoregion, landcover, proportion, temperature, wind,
@@ -1828,39 +1832,45 @@ janp_alpine <- janp_ready |>
   check_spp_alpine <- spp_max_alpine |> filter(species_code == spp) |>
     dplyr::select(location, recording_date_time, species_code, individual_order) |> distinct()
 
+  # Summary messages to track progress
   cat("Species:", spp, "\n")
   cat("Alpine n =", nrow(check_spp_alpine), "\n")
+  
+  # Setup null dataframes
+  trend_result_alpine <- tibble(ecoregion = "Alpine", tau = NA_real_, p_value = NA_real_, sen_slope = NA_real_, pct_change = NA_real_, trend = NA_character_)
+  lambda_year_alpine <- tibble(year = NA_integer_, lambda_hat = NA_real_)
+  lambda_year_alpine_plot <- tibble(year = NA_integer_, location = NA_character_, ecoregion = NA_character_, lambda_hat = NA_real_)
 
+  # Run the Alpine model
   if (nrow(check_spp_alpine) <= 3) {
     print(paste0("Too little data for Alpine for ", spp))
-    trend_result_alpine <- tibble(ecoregion = "Alpine", tau = NA_real_, p_value = NA_real_, sen_slope = NA_real_, pct_change = NA_real_, trend = NA_character_)
-    lambda_year_alpine <- tibble(year = NA_integer_, lambda_hat = NA_real_)
-    lambda_year_alpine_plot <- tibble(year = NA_integer_, location = NA_character_, ecoregion = NA_character_, lambda_hat = NA_real_)
+    fit_alpine <- NULL
     model_fit_alpine <- tibble(term = NA_character_, estimate = NA_real_, std.error = NA_real_, conf.low = NA_real_, conf.high = NA_real_, z.value = NA_real_, p.value = NA_real_)
-  } else {
-
-    jpt_alpine <- base_zero_alpine |>
-      left_join(spp_max_alpine, by = c("location", "data_type", "elevation", "ecoregion", "landcover", "proportion",
+    } else {
+      jpt_alpine <- base_zero_alpine |>
+        left_join(spp_max_alpine, by = c("location", "data_type", "elevation", "ecoregion", "landcover", "proportion",
                                         "temperature", "wind", "recording_date_time", "year", "hour", "julian",
                                         "observer", "detection_time")) |>
-      mutate(individual_order = tidyr::replace_na(individual_order, 0)) |>
-      filter(!(location == "WILCOX-5" & year == 2022), !is.infinite(individual_order)) |>
-      mutate(lc_group = case_when(landcover %in% c("rock", "soil") ~ "Rock and Soil",
-                                   TRUE ~ landcover)) |>
-      dplyr::select(-c(landcover)) |>
-      group_by(location, data_type, elevation, ecoregion, temperature, wind, recording_date_time, observer, individual_order, year, hour, julian, detection_time) |>
-      pivot_wider(names_from = lc_group, values_from = proportion, values_fill = 0, values_fn = sum) |>
-      ungroup() |>
-      mutate(across(c(elevation, low_shrubs, burn_scars, tall_shrubs, treed_coniferous, treed_broadleaf, herbaceous, `Rock and Soil`, julian, hour, temperature, wind, detection_time), ~ as.numeric(scale(.x)))) |>
-      mutate(year_c = scale(year)) |>
-      distinct()
-
-    print(paste0("Modelling alpine for ", spp))
-    fit_alpine <- svabu(individual_order ~ year_c + low_shrubs + tall_shrubs + treed_coniferous + herbaceous | temperature + wind + detection_time,
-                         data = jpt_alpine, zeroinfl = check_zeroinfl(jpt_alpine, "individual_order"))
-    summary(fit_alpine)
-
-    model_fit_alpine <- if (!is.null(fit_alpine)) {
+        mutate(individual_order = tidyr::replace_na(individual_order, 0)) |>
+        filter(!(location == "WILCOX-5" & year == 2022), !is.infinite(individual_order)) |>
+        mutate(lc_group = case_when(landcover %in% c("rock", "soil") ~ "Rock and Soil", TRUE ~ landcover)) |>
+        dplyr::select(-c(landcover)) |>
+        group_by(location, data_type, elevation, ecoregion, temperature, wind, recording_date_time, observer, individual_order, year, hour, julian, detection_time) |>
+        pivot_wider(names_from = lc_group, values_from = proportion, values_fill = 0, values_fn = sum) |>
+        ungroup() |>
+        mutate(across(c(elevation, low_shrubs, burn_scars, tall_shrubs, treed_coniferous, treed_broadleaf, herbaceous, `Rock and Soil`, julian, hour, temperature, wind, detection_time), ~ as.numeric(scale(.x)))) |>
+        mutate(year_c = scale(year)) |>
+        distinct()
+      
+      print(paste0("Modelling alpine for ", spp))
+      fit_alpine <- tryCatch(
+        svabu(individual_order ~ year_c + low_shrubs + tall_shrubs + treed_coniferous + herbaceous | temperature + wind + detection_time, data = jpt_alpine, zeroinfl = check_zeroinfl(jpt_alpine, "individual_order")),
+        error = function(e) { message("Alpine model failed for ", spp, ": ", conditionMessage(e)); NULL }
+        )
+      
+      summary(fit_alpine)
+      
+      model_fit_alpine <- tryCatch({
       est <- coef(fit_alpine)
       ci <- confint(fit_alpine)
       se <- sqrt(diag(vcov(fit_alpine)))
@@ -1869,41 +1879,48 @@ janp_alpine <- janp_ready |>
       z <- est / se
       p <- 2 * pnorm(-abs(z))
       tibble(term = names(est), estimate = est, std.error = se, conf.low = ci[, 1], conf.high = ci[, 2], z.value = z, p.value = p)
-    }
+      }, error = function(e) {
+      tibble(term = NA_character_, estimate = NA_real_, std.error = NA_real_, conf.low = NA_real_, conf.high = NA_real_, z.value = NA_real_, p.value = NA_real_)
+      })
   }
-
-  ref_zero_infl_alpine <- jpt_alpine |>
-    summarise(julian = mean(julian, na.rm = TRUE), hour = mean(hour, na.rm = TRUE), temperature = mean(temperature, na.rm = TRUE),
-              wind = mean(wind, na.rm = TRUE), detection_time = mean(detection_time, na.rm = TRUE))
-
-  newdata_alpine <- jpt_alpine |>
-    mutate(julian = ref_zero_infl_alpine$julian, hour = ref_zero_infl_alpine$hour, temperature = ref_zero_infl_alpine$temperature,
-           wind = ref_zero_infl_alpine$wind, detection_time = ref_zero_infl_alpine$detection_time)
-
-  jpt_alpine$lambda_hat <- predict(fit_alpine, newdata = newdata_alpine, type = "response")
-
-  lambda_year_alpine <- jpt_alpine |>
-    group_by(year) |>
-    summarise(n = sum(!is.na(lambda_hat)), se_lh = sd(lambda_hat, na.rm = TRUE) / sqrt(n), lambda_hat = mean(lambda_hat, na.rm = TRUE)) |>
-    ungroup() |>
-    arrange(year) |>
-    dplyr::select(-n) |>
-    relocate(lambda_hat, .after = year) |>
-    mutate(pct_change = (lambda_hat - lag(lambda_hat)) / lag(lambda_hat) * 100) |>
-    mutate(total_pct_change = (lambda_hat - first(lambda_hat)) / first(lambda_hat) * 100)
-
-  lambda_year_alpine_plot <- jpt_alpine |> dplyr::select(year, location, ecoregion, lambda_hat) |> distinct() |> arrange(year)
-
-  x_alpine <- lambda_year_alpine$lambda_hat
-  mk_alpine <- mmkh(x_alpine)
-  tau <- mk_alpine[6]
-  sen_slope <- mk_alpine[7]
-  p_value <- mk_alpine[2]
-  pct_change <- mk_alpine[["Sen's slope"]] / mean(x_alpine) * 100
-  trend_class <- dplyr::case_when(pct_change > 2.5 ~ "Increasing", pct_change < -2.5 ~ "Decreasing", TRUE ~ "Stable")
-
-  trend_result_alpine <- tibble(ecoregion = "Alpine", tau = tau, p_value = p_value, sen_slope = sen_slope, pct_change = pct_change, trend = trend_class)
   
+  # Predict the Alpine model
+  if (!is.null(fit_alpine)) {
+    
+    ref_zero_infl_alpine <- jpt_alpine |>
+      summarise(julian = mean(julian, na.rm = TRUE), hour = mean(hour, na.rm = TRUE), temperature = mean(temperature, na.rm = TRUE), wind = mean(wind, na.rm = TRUE), detection_time = mean(detection_time, na.rm = TRUE))
+    
+    newdata_alpine <- jpt_alpine |>
+      mutate(julian = ref_zero_infl_alpine$julian, hour = ref_zero_infl_alpine$hour, temperature = ref_zero_infl_alpine$temperature, wind = ref_zero_infl_alpine$wind, detection_time = ref_zero_infl_alpine$detection_time)
+    
+    jpt_alpine$lambda_hat <- predict(fit_alpine, newdata = newdata_alpine, type = "response")
+    
+    lambda_year_alpine <- jpt_alpine |>
+      group_by(year) |>
+      summarise(n = sum(!is.na(lambda_hat)), se_lh = sd(lambda_hat, na.rm = TRUE) / sqrt(n), lambda_hat = mean(lambda_hat, na.rm = TRUE)) |>
+      ungroup() |>
+      arrange(year) |>
+      dplyr::select(-n) |>
+      relocate(lambda_hat, .after = year) |>
+      mutate(pct_change = (lambda_hat - lag(lambda_hat)) / lag(lambda_hat) * 100) |>
+      mutate(total_pct_change = (lambda_hat - first(lambda_hat)) / first(lambda_hat) * 100)
+    
+    lambda_year_alpine_plot <- jpt_alpine |> dplyr::select(year, location, ecoregion, lambda_hat) |> distinct() |> arrange(year)
+    
+    x_alpine <- lambda_year_alpine$lambda_hat
+    mk_alpine <- mmkh(x_alpine)
+    tau <- mk_alpine[6]
+    sen_slope <- mk_alpine[7]
+    p_value <- mk_alpine[2]
+    pct_change <- mk_alpine[["Sen's slope"]] / mean(x_alpine) * 100
+    trend_class <- dplyr::case_when(pct_change > 2.5 ~ "Increasing", pct_change < -2.5 ~ "Decreasing", TRUE ~ "Stable")
+    
+    trend_result_alpine <- tibble(ecoregion = "Alpine", tau = tau, p_value = p_value, sen_slope = sen_slope, pct_change = pct_change, trend = trend_class)
+
+  }
+  
+  ##### Forested Data Block #####
+  # Filter and setup Forested data
   selected_forested <- janp_ready |>
     filter(ecoregion %in% c("Montane", "Upper Subalpine", "Lower Subalpine"), !grepl('COTTONWOOD|MUSHROOM', location), !year == 2012) |>
     mutate(ecoregion = "Forested") |>
@@ -1932,14 +1949,17 @@ janp_alpine <- janp_ready |>
 
   cat("Species:", spp, "\n")
   cat("Forested n =", nrow(check_spp_forested), "\n")
+  
+  # Setup null dataframes
+  trend_result_forested <- tibble(ecoregion = "Forested", tau = NA_real_, p_value = NA_real_, sen_slope = NA_real_, pct_change = NA_real_, trend = NA_character_)
+  lamba_year_forested <- tibble(year = NA_integer_, lambda_hat = NA_real_)
+  lambda_year_forested_plot <- tibble(year = NA_integer_, location = NA_character_, ecoregion = NA_character_, lambda_hat = NA_real_)
 
+  # Run the Forested model
   if (nrow(check_spp_forested) <= 3) {
-    print(paste0("Probably an error in Forested with ", spp))
-    trend_result_forested <- tibble(ecoregion = "Forested", tau = NA_real_, p_value = NA_real_, sen_slope = NA_real_, pct_change = NA_real_, trend = NA_character_)
-    lamba_year_forested <- tibble(year = NA_integer_, lambda_hat = NA_real_)
-    lambda_year_forested_plot <- tibble(year = NA_integer_, location = NA_character_, ecoregion = NA_character_, lambda_hat = NA_real_)
-    model_fit_forested <- tibble(term = NA_character_, estimate = NA_real_, std.error = NA_real_, conf.low = NA_real_, conf.high = NA_real_, z.value = NA_real_, p.value = NA_real_)
-  } else {
+    print(paste0("Too little data with Forested for ", spp))
+    fit_forested <- NULL
+    model_fit_forested <- tibble(term = NA_character_, estimate = NA_real_, std.error = NA_real_, conf.low = NA_real_, conf.high = NA_real_, z.value = NA_real_, p.value = NA_real_)} else {
 
     jpt_forested <- base_zero_forested |>
       mutate(ecoregion = case_when(ecoregion %in% c("Upper Subalpine", "Lower Subalpine", "Montane") ~ "Forested", TRUE ~ ecoregion)) |>
@@ -1961,10 +1981,13 @@ janp_alpine <- janp_ready |>
       filter(!is.na(elevation))
 
     print(paste0("Modelling forested for ", spp))
-    fit_forested <- svabu(individual_order ~ year_c + treed_coniferous + water + elevation | temperature + wind + julian + hour + detection_time, data = jpt_forested, zeroinfl = check_zeroinfl(jpt_forested, "individual_order"))
+    fit_forested <- fit_alpine <- tryCatch(
+      svabu(individual_order ~ year_c + treed_coniferous + water + elevation | temperature + wind + julian + hour + detection_time, data = jpt_forested, zeroinfl = check_zeroinfl(jpt_forested, "individual_order")),
+      error = function(e) { message("Alpine model failed for ", spp, ": ", conditionMessage(e)); NULL }
+    )
     summary(fit_forested)
     
-    model_fit_forested <- if (!is.null(fit_forested)) {
+    model_fit_forested <- tryCatch({
       est <- coef(fit_forested)
       ci <- confint(fit_forested)
       se <- sqrt(diag(vcov(fit_forested)))
@@ -1973,8 +1996,13 @@ janp_alpine <- janp_ready |>
       z <- est / se
       p <- 2 * pnorm(-abs(z))
       tibble(term = names(est), estimate = est, std.error = se, conf.low = ci[, 1], conf.high = ci[, 2], z.value = z, p.value = p)
-     }
-    }
+      }, error = function(e) {
+      tibble(term = NA_character_, estimate = NA_real_, std.error = NA_real_, conf.low = NA_real_, conf.high = NA_real_, z.value = NA_real_, p.value = NA_real_)
+      })
+  }
+  
+  # Predict the Forested model
+  if (!is.null(fit_forested)) {
 
     ref_zero_infl_forested <- jpt_forested |>
       summarise(julian = mean(julian, na.rm = TRUE), hour = mean(hour, na.rm = TRUE), temperature = mean(temperature, na.rm = TRUE),
@@ -2007,8 +2035,9 @@ janp_alpine <- janp_ready |>
     trend_class <- dplyr::case_when(pct_change > 2.5 ~ "Increasing", pct_change < -2.5 ~ "Decreasing", TRUE ~ "Stable")
 
     trend_result_forested <- tibble(ecoregion = "Forested", tau = tau, p_value = p_value, sen_slope = sen_slope, pct_change = pct_change, trend = trend_class)
+    
+  }
   
-
   return(list(bind_rows(trend_result_alpine, trend_result_forested),
               bind_rows(lambda_year_alpine, lambda_year_forested),
               bind_rows(lambda_year_alpine_plot, lambda_year_forested_plot),
@@ -2025,8 +2054,7 @@ janp_alpine <- janp_ready |>
 #| message: false
 #| include: true
 
-# Alpine too little data GCKI - 12, WAVI - 15
-trendz_new4 <- janp_main |>
+trendz_neww2 <- janp_main |>
   mutate(ecoregion = case_when(ecoregion %in% c("Alpine") ~ "Alpine",
                                ecoregion %in% c("Upper Subalpine", "Lower Subalpine", "Montane") ~ "Forested")) |>
   group_by(species_code, ecoregion) |>
@@ -2042,10 +2070,10 @@ trendz_new4 <- janp_main |>
   #filter(!ecoregion_total<20) |>
   dplyr::select(-c(ecoregion, ecoregion_total)) |>
   distinct() |>
-  slice(14) |> 
+  slice(21:40) |>  
   mutate(trend = map(species_code, run_trend))
 
-trendzz <- bind_rows(trendz_new, trendz_new2, trendz_new3, trendz_new4)
+trendzz <- bind_rows(trendz_neww, trendz_neww2)
 
 coefz_new <- trendzz |>
   mutate(model_alpine = map(trend, ~ .x[[4]])) %>%
@@ -2579,7 +2607,7 @@ plot_files <- purrr::map_chr(species_list2, function(sp) {
   file
 })
 
-purrr::walk(seq_along(species_list2), function(i) {
+ purrr::walk(seq_along(species_list2), function(i) {
   sp <- species_list2[i]
 
   cat(paste0(
