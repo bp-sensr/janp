@@ -1759,7 +1759,7 @@ ggplot(data = rda_scores_fire, aes(x = RDA1, y = PC1)) +
 Some of these analyses are still a work-in-progress. Check back soon for updates and additional details.
 :::
 
-Single-species abundance trends, including their underlying coefficients and 95% confidence intervals, are presented in the tabset below and @tbl-trend. The overall distribution of trends across the study period is shown in @fig-trend-vert. Acoustic recordings from r paste0(min(janp_main$year),"–",max(janp_main$year)) in Jasper National Park were used to assess abundance trends relative to a ±2.5% annual change threshold. Single-visit N-mixture models were fitted to r coefz_long_new |> filter(ecoregion == "Alpine") |> distinct(species_code) |> nrow() alpine and r coefz_long_new |> filter(ecoregion == "Forested") |> distinct(species_code) |> nrow() forested species, accounting for detection and observation covariates. Across the study period, the proportion of species exhibiting declining abundance trends differed between ecoregions, with declines generally more prevalent in forested environments than in alpine environments. These results highlight differences in the prevalence of declining bird populations between ecoregions, although the number of species with sufficient data to estimate trends was lower in the alpine ecoregion.
+Single-species abundance trends, including their underlying coefficients (details in @tbl-coef) and 95% confidence intervals, are presented in the tabset below and @tbl-trend. The overall distribution of trends across the study period is shown in @fig-trend-vert. Acoustic recordings from `r paste0(min(janp_main$year),"–",max(janp_main$year))` in Jasper National Park were used to assess abundance trends relative to a ±2.5% annual change threshold. Single-visit N-mixture models were fitted to `r coefz_long_new |> filter(ecoregion == "Alpine") |> distinct(species_code) |> nrow()` alpine and `r coefz_long_new |> filter(ecoregion == "Forested") |> distinct(species_code) |> nrow()` forested species, accounting for detection and observation covariates. Across the study period, the proportion of species exhibiting declining abundance trends differed between ecoregions, with declines generally more prevalent in forested environments than in alpine environments. These results highlight differences in the prevalence of declining bird populations between ecoregions, although the number of species with sufficient data to estimate trends was lower in the alpine ecoregion.
 
 ```{r Run trend}
 #| warning: false
@@ -2118,10 +2118,49 @@ plot_dat_new <- trendzz |>
 #| message: false
 #| include: true
 #| code-fold: true
-#| label: tbl-trend
+#| label: tbl-coef
 #| tbl-cap: Summary of coefficients
 
-datatable(coefz_long_new)
+DT::datatable(
+  coefz_long_new,
+  rownames = FALSE,
+  filter = "top",
+  extensions = c("FixedHeader", "Buttons"),
+  options = list(
+    dom = "Bfrtip",
+    buttons = c("copy", "csv", "excel"),
+    pageLength = 15,
+    lengthMenu = c(10, 15, 25, 50, 100),
+    scrollX = TRUE,
+    fixedHeader = TRUE,
+    autoWidth = TRUE,
+    order = list(),
+    columnDefs = list(
+      list(className = "dt-center", targets = "_all")
+    ),
+    initComplete = DT::JS(
+      "function(settings, json) {
+        $(this.api().table().header()).css({
+          'background-color': '#F2F2F2',
+          'color': 'black',
+          'font-weight': 'bold'
+        });
+      }"
+    )
+  )
+) |>
+  DT::formatRound(
+    columns = names(coefz_long_new)[
+      sapply(coefz_long_new, is.numeric)
+    ],
+    digits = 3
+  ) |>
+  DT::formatStyle(
+    columns = names(coefz_long_new),
+    backgroundColor = "white",
+    color = "#343a40",
+    fontSize = "12px"
+  )
 ```
 
 ```{r Join to trend status of State of Canada Birds (2024)}
