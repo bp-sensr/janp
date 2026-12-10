@@ -2054,7 +2054,7 @@ run_trend <- function(spp) {
 #| message: false
 #| include: true
 
-trendz_neww2 <- janp_main |>
+trendz_neww4 <- janp_main |>
   mutate(ecoregion = case_when(ecoregion %in% c("Alpine") ~ "Alpine",
                                ecoregion %in% c("Upper Subalpine", "Lower Subalpine", "Montane") ~ "Forested")) |>
   group_by(species_code, ecoregion) |>
@@ -2070,10 +2070,10 @@ trendz_neww2 <- janp_main |>
   #filter(!ecoregion_total<20) |>
   dplyr::select(-c(ecoregion, ecoregion_total)) |>
   distinct() |>
-  slice(21:40) |>  
+  slice(61:80) |>  
   mutate(trend = map(species_code, run_trend))
 
-trendzz <- bind_rows(trendz_neww, trendz_neww2)
+trendzz <- bind_rows(trendz_neww, trendz_neww2, trendz_neww3, trendz_neww4)
 
 coefz_new <- trendzz |>
   mutate(model_alpine = map(trend, ~ .x[[4]])) %>%
